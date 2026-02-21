@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#10b981">
+  <title>ArogyaAssist</title>
+  <style>
+    :root {
+      --primary: #10b981;
+      --red: #ef4444;
+      --orange: #f97316;
+      --yellow: #f59e0b;
+      --bg: #f0fdf4;
+      --text: #0f172a;
+      --card: #ffffff;
+      --muted: #475569;
+      --shadow: 0 6px 20px rgba(0,0,0,0.08);
+      --radius: 16px;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1210;
+      --text: #e5e7eb;
+      --card: #0f172a;
+      --muted: #9ca3af;
+      --shadow: 0 6px 20px rgba(0,0,0,0.35);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+    body { margin: 0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, Noto Sans, Ubuntu, Cantarell, Helvetica Neue, sans-serif; background: var(--bg); color: var(--text); font-size: 16px; }
+    body.large-text { font-size: 20px; }
+    .high-contrast { filter: contrast(1.5); }
+    .container { max-width: 480px; margin: 0 auto; padding: 16px; }
+    .splash { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; text-align: center; gap: 16px; }
+    .logo { width: 84px; height: 84px; border-radius: 24px; background: var(--primary); display: grid; place-items: center; color: #fff; font-size: 42px; box-shadow: var(--shadow); }
+    .title { font-weight: 900; font-size: 24px; letter-spacing: 0.5px; }
+    .dots { display: inline-block; }
+    .dots span { display: inline-block; width: 8px; height: 8px; margin: 0 3px; border-radius: 50%; background: var(--primary); animation: blink 1.2s infinite; }
+    .dots span:nth-child(2) { animation-delay: .2s; }
+    .dots span:nth-child(3) { animation-delay: .4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: .15 } 40% { opacity: 1 } }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .card { background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); cursor: pointer; transition: transform .06s ease, box-shadow .2s ease; }
+    .card:active { transform: scale(0.98); }
+    .card .emoji { font-size: 24px; margin-bottom: 8px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 12px; padding: 14px 16px; font-weight: 600; background: var(--primary); color: #fff; box-shadow: var(--shadow); cursor: pointer; }
+    .btn.secondary { background: #0ea5e9; }
+    .btn.outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+    .btn.full { width: 100%; }
+    .banner { border-radius: 14px; padding: 14px; font-weight: 700; margin: 8px 0 14px; }
+    .banner.red { background: #fee2e2; color: #b91c1c; }
+    .banner.orange { background: #ffedd5; color: #c2410c; }
+    .banner.yellow { background: #fef9c3; color: #a16207; }
+    .banner.green { background: #dcfce7; color: #166534; }
+    header.top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    header.top .brand { display: flex; align-items: center; gap: 10px; }
+    header.top .brand .logo { width: 40px; height: 40px; font-size: 24px; border-radius: 12px; }
+    nav.actions { display: flex; gap: 8px; }
+    input, textarea, select { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 12px; background: var(--card); color: var(--text); outline: none; }
+    textarea { min-height: 110px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .gender { display: flex; gap: 8px; }
+    .gender .toggle { flex: 1; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0; text-align: center; cursor: pointer; background: var(--card); }
+    .toggle.active { border-color: var(--primary); color: var(--primary); font-weight: 700; }
+    .list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .list li { background: var(--card); padding: 10px 12px; border-radius: 12px; }
+    .symptom-buttons-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 12px 0; }
+    .symptom-btn { padding: 12px 10px; border-radius: 12px; border: 2px solid #2196F3; background: #e3f2fd; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+    .symptom-btn:hover { background: #2196F3; color: #fff; transform: translateY(-1px); }
+    .symptom-btn.selected { background: #2196F3; color: #fff; }
+    .hidden { display: none !important; }
+    .section { padding: 8px 0 24px; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .link { color: var(--primary); text-decoration: none; }
+    .emergency { background: var(--red); }
+    .footer-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div id="app" class="container">
+    <div id="splash" class="splash">
+      <div class="logo">🏥</div>
+      <div class="title">ArogyaAssist</div>
+      <div class="dots"><span></span><span></span><span></span></div>
+    </div>
+
+    <div id="lang-select" class="section hidden">
+      <header class="top">
+        <div class="brand"><div class="logo">🏥</div><strong>ArogyaAssist</strong></div>
+      </header>
+      <p class="muted" id="choose-language">Choose your language</p>
+      <div class="grid">
+        <div class="card" data-lang="en" style="background: linear-gradient(135deg,#10b981, #34d399); color:#062e1f;"><div class="emoji">🇬🇧</div><div>English</div></div>
+        <div class="card" data-lang="hi" style="background: linear-gradient(135deg,#10b981, #34d399); color:#062e1f;"><div class="emoji">🇮🇳</div><div>हिंदी</div></div>
+        <div class="card" data-lang="ta" style="background: linear-gradient(135deg,#10b981, #34d399); color:#062e1f;"><div class="emoji">🇮🇳</div><div>தமிழ்</div></div>
+        <div class="card" data-lang="te" style="background: linear-gradient(135deg,#10b981, #34d399); color:#062e1f;"><div class="emoji">🇮🇳</div><div>తెలుగు</div></div>
+        <div class="card" data-lang="kn" style="background: linear-gradient(135deg,#10b981, #34d399); color:#062e1f;"><div class="emoji">🇮🇳</div><div>ಕನ್ನಡ</div></div>
+        <div class="card" data-lang="bn" style="background: linear-gradient(135deg,#10b981, #34d399); color:#062e1f;"><div class="emoji">🇧🇩</div><div>বাংলা</div></div>
+      </div>
+    </div>
+
+    <div id="home" class="section hidden">
+      <header class="top">
+        <div class="brand"><div class="logo">🏥</div><strong id="home-title">ArogyaAssist</strong></div>
+        <nav class="actions">
+          <button id="settingsBtn" class="btn outline">⚙️</button>
+          <button id="changeLangBtn" class="btn outline">🌐</button>
+        </nav>
+      </header>
+      <div class="card">
+        <div style="font-weight:700; margin-bottom:8px;" id="emergency-title">Emergency Contacts</div>
+        <div class="grid" id="emergencyGrid">
+          <button id="emAmbulance" class="btn emergency">🚨 Ambulance: 108</button>
+          <button id="emPolice" class="btn">🚔 Police: 100</button>
+          <button id="emWomen" class="btn">👩 Women Helpline: 1091</button>
+          <button id="emChild" class="btn">� Child Helpline: 1098</button>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button id="addContactBtn" class="btn outline full">➕ Add Custom Contact</button>
+        </div>
+        <ul id="customContacts" class="list" style="margin-top:10px;"></ul>
+      </div>
+      <div class="grid" style="margin-top: 16px;">
+        <div class="card" id="card-triage"><div class="emoji">🩺</div><div id="card-triage-txt">Check Symptoms</div></div>
+        <div class="card" id="card-firstaid"><div class="emoji">⛑️</div><div id="card-firstaid-txt">First Aid</div></div>
+        <div class="card" id="card-tips"><div class="emoji">📋</div><div id="card-tips-txt">Health Tips</div></div>
+        <div class="card" id="card-hospitals"><div class="emoji">🏨</div><div id="card-hospitals-txt">Nearby Hospitals</div></div>
+        <div class="card" id="card-yoga" style="border:2px solid #4CAF50;"><div class="emoji">🧘‍♀️</div><div id="card-yoga-txt">Yoga Asanas</div></div>
+      </div>
+    </div>
+
+    <div id="triage" class="section hidden">
+      <header class="top">
+        <div class="brand"><div class="logo">🩺</div><strong id="triage-title">Symptom Assessment</strong></div>
+        <nav class="actions">
+          <button id="backHome1" class="btn outline">🏠</button>
+        </nav>
+      </header>
+      <div class="row">
+        <div>
+          <label id="label-name">Name</label>
+          <input id="nameInput" placeholder="">
+        </div>
+        <div>
+          <label id="label-age">Age</label>
+          <input id="ageInput" type="number" min="0" max="120" placeholder="">
+        </div>
+      </div>
+      <div class="gender" style="margin: 12px 0;">
+        <div class="toggle active" data-gender="male" id="genderMale">Male</div>
+        <div class="toggle" data-gender="female" id="genderFemale">Female</div>
+        <div class="toggle" data-gender="other" id="genderOther">Other</div>
+      </div>
+      <label id="label-symptoms">Describe symptoms</label>
+      <div id="voiceStatus" style="margin:10px 0; padding:10px; border-radius:8px; font-weight:700; text-align:center;">Checking connection...</div>
+      <textarea id="symptomsInput" placeholder=""></textarea>
+      <div id="symptomButtons" class="symptom-buttons-grid"></div>
+      <div id="selectedSymptoms" style="margin:10px 0; padding:10px; background:#e3f2fd; border-radius:8px; min-height:38px;"></div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button id="voiceBtn" class="btn secondary">🎤 Voice Input</button>
+        <span id="offlineVoiceBadge" style="display:none; padding:6px 8px; border-radius:12px; background:#ef4444; color:#fff;">🔴 Offline Voice Ready</span>
+        <button id="analyzeBtn" class="btn">🧠 Analyze</button>
+      </div>
+    </div>
+
+    <div id="results" class="section hidden">
+      <header class="top">
+        <div class="brand"><div class="logo">📊</div><strong id="results-title">Results</strong></div>
+        <nav class="actions">
+          <button id="newAssessBtn" class="btn outline">🆕</button>
+          <button id="backHome2" class="btn outline">🏠</button>
+        </nav>
+      </header>
+      <div id="urgencyBanner" class="banner green">Status</div>
+      <ul id="recList" class="list"></ul>
+      <div style="font-weight:700; margin-top:8px;" id="pred-title">Possible Diseases</div>
+      <ul id="predList" class="list"></ul>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button id="speakBtn" class="btn secondary">🔊 Speak</button>
+        <button id="pdfBtn" class="btn">📄 Download PDF</button>
+      </div>
+      <div id="sendReportSection" class="card" style="margin-top:12px;">
+        <h4 style="margin:0 0 6px 0;">📱 Send SMS Report (Offline)</h4>
+        <div id="savedContactsCount" class="muted" style="margin-bottom:6px;">Saved Contacts: 0</div>
+        <textarea id="reportText" rows="4" placeholder="Emergency report will appear here"></textarea>
+        <div style="margin-top:8px;">
+          <button id="sendSmsBtn" class="btn" style="background:#dc3545; color:white; padding:12px;">🚨 SEND EMERGENCY SMS</button>
+        </div>
+      </div>
+      <div class="footer-note" id="disclaimer">This guidance is informational and not a medical diagnosis.</div>
+    </div>
+
+    <div id="firstaid" class="section hidden">
+      <header class="top">
+        <div class="brand"><div class="logo">⛑️</div><strong id="firstaid-title">First Aid</strong></div>
+        <nav class="actions">
+          <button id="backHome3" class="btn outline">🏠</button>
+        </nav>
+      </header>
+      <div class="grid-3" id="firstaidGrid" style="margin-bottom: 12px;">
+        <div class="card" data-proc="cpr"><div class="emoji">💓</div><div id="fa-cpr">CPR</div></div>
+        <div class="card" data-proc="burns"><div class="emoji">🔥</div><div id="fa-burns">Burns</div></div>
+        <div class="card" data-proc="snake"><div class="emoji">🐍</div><div id="fa-snake">Snake Bite</div></div>
+        <div class="card" data-proc="choking"><div class="emoji">😮</div><div id="fa-choking">Choking</div></div>
+        <div class="card" data-proc="bleeding"><div class="emoji">🩸</div><div id="fa-bleeding">Bleeding</div></div>
+        <div class="card" data-proc="fracture"><div class="emoji">🦴</div><div id="fa-fracture">Fractures</div></div>
+        <div class="card" data-proc="heat"><div class="emoji">🥵</div><div id="fa-heat">Heat Stroke</div></div>
+        <div class="card" data-proc="electric"><div class="emoji">⚡</div><div id="fa-electric">Electric Shock</div></div>
+      </div>
+      <ul id="firstaidSteps" class="list"></ul>
+    </div>
+
+    <div id="yoga" class="section hidden">
+      <header class="top">
+        <div class="brand"><div class="logo">🧘‍♀️</div><strong id="yoga-title">Yoga Asanas</strong></div>
+        <nav class="actions">
+          <button id="backHome7" class="btn outline">🏠</button>
+        </nav>
+      </header>
+      <div class="grid-3" id="yogaGrid" style="margin-bottom: 12px;"></div>
+    </div>
+
+    <div id="tips" class="section hidden">
+      <header class="top">
+        <div class="brand"><div class="logo">📋</div><strong id="tips-title">Health Tips</strong></div>
+        <nav class="actions">
+          <button id="backHome4" class="btn outline">🏠</button>
+        </nav>
+      </header>
+      <div class="grid-3" id="tipsGrid" style="margin-bottom: 12px;">
+        <div class="card" data-tip="hygiene"><div class="emoji">🧼</div><div id="tip-hygiene">Hand Hygiene</div></div>
+        <div class="card" data-tip="nutrition"><div class="emoji">🥗</div><div id="tip-nutrition">Nutrition</div></div>
+        <div class="card" data-tip="vaccination"><div class="emoji">💉</div><div id="tip-vaccination">Vaccination</div></div>
+        <div class="card" data-tip="water"><div class="emoji">💧</div><div id="tip-water">Safe Water</div></div>
+        <div class="card" data-tip="exercise"><div class="emoji">🏃</div><div id="tip-exercise">Exercise</div></div>
+        <div class="card" data-tip="sleep"><div class="emoji">😴</div><div id="tip-sleep">Sleep</div></div>
+        <div class="card" data-tip="mental"><div class="emoji">🧠</div><div id="tip-mental">Mental Health</div></div>
+        <div class="card" data-tip="prevention"><div class="emoji">🛡️</div><div id="tip-prevention">Prevention</div></div>
+      </div>
+      <ul id="tipsList" class="list"></ul>
+    </div>
+
+    <div id="hospitals" class="section hidden">
+      <header class="top">
+        <div class="brand"><div class="logo">🏨</div><strong id="hospitals-title">Nearby Hospitals</strong></div>
+        <nav class="actions">
+          <button id="backHome5" class="btn outline">🏠</button>
+        </nav>
+      </header>
+      <button id="findHospitalsBtn" class="btn full hidden">📍 Find Hospitals</button>
+      <div id="locationMsg" class="muted hidden" style="margin-top:8px;"></div>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button id="enableLocationBtn" class="btn secondary full hidden">🔓 Enable Location</button>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <div><input id="pinInput" placeholder="Enter PIN Code"></div>
+        <div><button id="pinSearchBtn" class="btn full">🔎 Search by PIN</button></div>
+      </div>
+      <div class="muted" id="cachedTitle" style="margin-top:8px;"></div>
+      <ul id="hospitalList" class="list" style="margin-top:12px;"></ul>
+    </div>
+
+    <div id="settings" class="section hidden">
+      <header class="top">
+        <div class="brand"><div class="logo">⚙️</div><strong id="settings-title">Settings</strong></div>
+        <nav class="actions">
+          <button id="backHome6" class="btn outline">🏠</button>
+        </nav>
+      </header>
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <div id="dark-mode-label">Dark Mode</div>
+          <label><input type="checkbox" id="darkModeToggle"></label>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <div id="large-text-label">Large Text</div>
+          <label><input type="checkbox" id="largeTextToggle"></label>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <div id="high-contrast-label">High Contrast</div>
+          <label><input type="checkbox" id="highContrastToggle"></label>
+        </div>
+      </div>
+      <div class="card">
+        <div style="margin-bottom:6px;" id="tts-voice-label">TTS Voice</div>
+        <select id="ttsVoiceSelect" class="btn full"></select>
+      </div>
+      <button id="changeLangBtn2" class="btn outline full" style="margin-top:10px;">🌐 Change Language</button>
+    </div>
+  </div>
+
+  <script>
+    const langCodes = { en: 'en-IN', hi: 'hi-IN', ta: 'ta-IN', te: 'te-IN', kn: 'kn-IN', bn: 'bn-IN' };
+    const tdict = {
+      en: {
+        choose_language: 'Choose your language',
+        home_title: 'ArogyaAssist',
+        sos: '🚨 108 Emergency',
+        check_symptoms: 'Check Symptoms',
+        first_aid: 'First Aid',
+        health_tips: 'Health Tips',
+        nearby_hospitals: 'Nearby Hospitals',
+        triage_title: 'Symptom Assessment',
+        name: 'Name',
+        age: 'Age',
+        gender_m: 'Male',
+        gender_f: 'Female',
+        gender_o: 'Other',
+        describe_symptoms: 'Describe symptoms',
+        voice_input: '🎤 Voice Input',
+        analyze: '🧠 Analyze',
+        results_title: 'Results',
+        new_assessment: '🆕 New Assessment',
+        speak: '🔊 Speak',
+        download_pdf: '📄 Download PDF',
+        disclaimer: 'This guidance is informational and not a medical diagnosis.',
+        firstaid_title: 'First Aid',
+        tips_title: 'Health Tips',
+        hospitals_title: 'Nearby Hospitals',
+        settings_title: 'Settings',
+        dark_mode: 'Dark Mode',
+        large_text: 'Large Text',
+        high_contrast: 'High Contrast',
+        change_language: '🌐 Change Language',
+        fa_labels: { cpr: 'CPR', burns: 'Burns', snake: 'Snake Bite', choking: 'Choking', bleeding: 'Bleeding', fracture: 'Fractures', heat: 'Heat Stroke', electric: 'Electric Shock' },
+        tips_labels: { hygiene: 'Hand Hygiene', nutrition: 'Nutrition', vaccination: 'Vaccination', water: 'Safe Water', exercise: 'Exercise', sleep: 'Sleep', mental: 'Mental Health', prevention: 'Prevention' },
+        triage_levels: { critical: '🚨 EMERGENCY! Call 108!', urgent: '⚠️ Visit doctor within 24h', moderate: '⚡ Monitor symptoms', mild: '✅ Rest at home' },
+        triage_recs: {
+          critical: ['Call 108', "Don't drive", 'Keep calm', 'Check breathing'],
+          urgent: ['Book appointment today', 'Monitor closely', 'Rest & hydrate', 'Avoid activity'],
+          moderate: ['Rest 1 to 2 days', 'Paracetamol if needed', 'Warm fluids', 'Doctor if no improvement'],
+          mild: ['8 to 10 glasses water', 'Adequate sleep', 'Nutritious food', 'Improves in 2 to 3 days']
+        },
+        firstaid_steps: {
+          cpr: ['Check', 'Call 108', '30 compressions', '2 breaths', 'Repeat'],
+          burns: ['Cool 10 to 20 min', 'Remove jewelry', 'Cover', 'No ice/butter', 'Hospital'],
+          snake: ['Calm', 'Still', 'Below heart', 'No cut/suck', 'Note snake', 'Hospital'],
+          choking: ['Cough', '5 back blows', '5 Heimlich', 'Repeat'],
+          bleeding: ['Direct pressure', 'Elevate', "Don't remove cloth", 'Pressure point', 'Call 108'],
+          fracture: ["Don't move", 'Immobilize', 'Ice', 'Elevate', 'Medical help'],
+          heat: ['Cool area', 'Remove clothes', 'Wet cloths', 'Fan', 'Water', 'Call 108'],
+          electric: ["Don't touch", 'Turn off power', 'Separate with non-conductor', 'CPR if needed', 'Call 108']
+        },
+        tips_steps: {
+          hygiene: ['20s soap wash', 'Before eating', 'Prevents 80% infections'],
+          nutrition: ['Balanced meals', '8 to 10 glasses water', 'Limit salt/sugar/oil'],
+          vaccination: ['Follow schedule', 'Prevents diseases', 'Safe for all', 'Consult ASHA'],
+          water: ['Boil 10min', 'Store covered', 'Prevents diarrhea/cholera'],
+          exercise: ['30min daily', 'Walking/yoga', 'Prevents diabetes/heart disease'],
+          sleep: ['7 to 8 h adults', '10 to 12 h children', 'Same time daily', 'Improves immunity'],
+          mental: ['Talk feelings', 'Deep breathing', 'Social connections', 'Seek help'],
+          prevention: ['Mosquito nets', 'Cover food', 'Avoid tobacco/alcohol', 'Regular checkups']
+        },
+        recFever: 'Paracetamol 500mg every 6 hours',
+        recFeverSponge: 'Sponge with lukewarm water',
+        recCough: 'Warm water + honey',
+        recCoughSteam: 'Steam 2-3 times daily',
+        recChest: 'Sit upright immediately',
+        recChestCall: 'Call 108 if pain worsens',
+        recBreath: 'Sit forward, open windows',
+        recHeadache: 'Rest in a dark room',
+        recHeadacheCold: 'Cold compress on forehead',
+        recVomit: 'Sip ORS slowly',
+        recVomitNoFood: 'No solid food for 4-6 hours',
+        recDiarrhea: 'ORS after each motion',
+        recDiarrheaBRAT: 'Banana, rice, curd',
+        recChild: 'Check child every 2 hours',
+        recElderly: 'Stay with patient',
+        recHydration: '8-10 glasses water daily'
+      },
+      hi: {
+        choose_language: 'अपनी भाषा चुनें',
+        home_title: 'आरोग्यअसिस्ट',
+        sos: '🚨 108 आपातकाल',
+        check_symptoms: 'लक्षण जांचें',
+        first_aid: 'प्राथमिक उपचार',
+        health_tips: 'स्वास्थ्य सुझाव',
+        nearby_hospitals: 'पास के अस्पताल',
+        triage_title: 'लक्षण मूल्यांकन',
+        name: 'नाम',
+        age: 'आयु',
+        gender_m: 'पुरुष',
+        gender_f: 'महिला',
+        gender_o: 'अन्य',
+        describe_symptoms: 'लक्षण लिखें',
+        voice_input: '🎤 वॉइस इनपुट',
+        analyze: '🧠 विश्लेषण',
+        results_title: 'परिणाम',
+        new_assessment: '🆕 नया आकलन',
+        speak: '🔊 बोलें',
+        download_pdf: '📄 पीडीएफ डाउनलोड',
+        disclaimer: 'यह जानकारी केवल मार्गदर्शन है, चिकित्सा निदान नहीं।',
+        firstaid_title: 'प्राथमिक उपचार',
+        tips_title: 'स्वास्थ्य सुझाव',
+        hospitals_title: 'पास के अस्पताल',
+        settings_title: 'सेटिंग्स',
+        dark_mode: 'डार्क मोड',
+        large_text: 'बड़ा टेक्स्ट',
+        high_contrast: 'हाई कॉन्ट्रास्ट',
+        change_language: '🌐 भाषा बदलें',
+        fa_labels: { cpr: 'सीपीआर', burns: 'जलन', snake: 'साँप का काटना', choking: 'दम घुटना', bleeding: 'रक्तस्राव', fracture: 'हड्डी टूटना', heat: 'हीट स्ट्रोक', electric: 'बिजली का झटका' },
+        tips_labels: { hygiene: 'हाथ स्वच्छता', nutrition: 'पोषण', vaccination: 'टीकाकरण', water: 'सुरक्षित पानी', exercise: 'व्यायाम', sleep: 'नींद', mental: 'मानसिक स्वास्थ्य', prevention: 'रोकथाम' },
+        triage_levels: { critical: '🚨 आपातकाल! 108 पर कॉल करें!', urgent: '⚠️ 24 घंटों में डॉक्टर को दिखाएं', moderate: '⚡ लक्षण देखें', mild: '✅ घर पर आराम करें' },
+        triage_recs: {
+          critical: ['108 पर कॉल करें', 'ड्राइव न करें', 'शांत रहें', 'श्वास जांचें'],
+          urgent: ['आज अपॉइंटमेंट करें', 'करीब से देखें', 'आराम और पानी', 'गतिविधि से बचें'],
+          moderate: ['1 से 2 दिन आराम', 'जरूरत हो तो पैरासिटामोल', 'गर्म तरल', 'सुधार न हो तो डॉक्टर'],
+          mild: ['8 से 10 गिलास पानी', 'पर्याप्त नींद', 'पौष्टिक भोजन', '2 से 3 दिन में सुधार']
+        },
+        firstaid_steps: {
+          cpr: ['जांचें', '108 पर कॉल', '30 कम्प्रेशन', '2 सांसें', 'दोहराएं'],
+          burns: ['10 से 20 मिनट ठंडा करें', 'गहने हटाएं', 'कवर करें', 'बर्फ/घी नहीं', 'अस्पताल'],
+          snake: ['शांत रहें', 'स्थिर रहें', 'हृदय से नीचे रखें', 'काटना न करें/चूसें नहीं', 'साँप नोट करें', 'अस्पताल'],
+          choking: ['खाँसी कराएँ', '5 पीठ थपथपाएँ', '5 हाइम्लिक', 'दोहराएँ'],
+          bleeding: ['सीधा दबाव', 'ऊँचा रखें', 'कपड़ा न हटाएँ', 'प्रेशर पॉइंट', '108 पर कॉल'],
+          fracture: ['हिलाएँ नहीं', 'अचल करें', 'बर्फ', 'ऊँचा रखें', 'चिकित्सा मदद'],
+          heat: ['ठंडी जगह', 'कपड़े हटाएँ', 'गीले कपड़े', 'पंखा', 'पानी', '108 पर कॉल'],
+          electric: ['छुएँ नहीं', 'बिजली बंद करें', 'इंसुलेटर से अलग करें', 'ज़रूरत हो तो सीपीआर', '108 पर कॉल']
+        },
+        tips_steps: {
+          hygiene: ['20 सेकंड साबुन से धोएं', 'खाने से पहले', 'बीमारी 80% कम'],
+          nutrition: ['संतुलित भोजन', '8 से 10 गिलास पानी', 'नमक/चीनी/तेल कम'],
+          vaccination: ['अनुसूची का पालन', 'बीमारियाँ रुकती हैं', 'सभी के लिए सुरक्षित', 'आशा से सलाह'],
+          water: ['10 मिनट उबालें', 'ढककर रखें', 'डायरिया/कॉलेरा से बचाव'],
+          exercise: ['रोज 30 मिनट', 'चलना/योग', 'डायबिटीज/हार्ट से बचाव'],
+          sleep: ['वयस्क 7 से 8 घंटे', 'बच्चे 10 से 12 घंटे', 'नियमित समय', 'प्रतिरक्षा बेहतर'],
+          mental: ['भावनाएँ साझा करें', 'गहरी साँस', 'सामाजिक जुड़ाव', 'मदद लें'],
+          prevention: ['मच्छरदानी', 'भोजन ढकें', 'तंबाकू/शराब से बचें', 'नियमित जांच']
+        },
+        recFever: 'पैरासिटामोल 500mg हर 6 घंटे',
+        recFeverSponge: 'गुनगुने पानी से स्पंज करें',
+        recCough: 'गर्म पानी + शहद',
+        recCoughSteam: '2-3 बार भाप लें',
+        recChest: 'तुरंत सीधे बैठें',
+        recChestCall: 'दर्द फैले तो 108',
+        recBreath: 'आगे झुककर बैठें',
+        recHeadache: 'अंधेरे कमरे में आराम',
+        recHeadacheCold: 'माथे पर ठंडा सेक',
+        recVomit: 'ORS धीरे-धीरे पिएं',
+        recVomitNoFood: '4-6 घंटे ठोस भोजन न लें',
+        recDiarrhea: 'हर दस्त के बाद ORS',
+        recDiarrheaBRAT: 'केला चावल दही',
+        recChild: 'बच्चे की 2 घंटे में जाँच',
+        recElderly: 'रोगी के पास रहें',
+        recHydration: '8-10 गिलास पानी रोज'
+      },
+      ta: {
+        choose_language: 'உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்',
+        home_title: 'ஆரோக்கிய அசிஸ்ட்',
+        sos: '🚨 108 அவசரம்',
+        check_symptoms: 'அறிகுறிகள் பார்க்க',
+        first_aid: 'முதல் உதவி',
+        health_tips: 'சுகாதார குறிப்புகள்',
+        nearby_hospitals: 'அருகிலுள்ள மருத்துவமனைகள்',
+        triage_title: 'அறிகுறி மதிப்பீடு',
+        name: 'பெயர்',
+        age: 'வயது',
+        gender_m: 'ஆண்',
+        gender_f: 'பெண்',
+        gender_o: 'மற்றவை',
+        describe_symptoms: 'அறிகுறிகளை எழுதவும்',
+        voice_input: '🎤 குரல் உள்ளீடு',
+        analyze: '🧠 பகுப்பாய்வு',
+        results_title: 'விளைவு',
+        new_assessment: '🆕 புதிய மதிப்பீடு',
+        speak: '🔊 பேசு',
+        download_pdf: '📄 PDF பதிவிறக்க',
+        disclaimer: 'இது வழிகாட்டல் தகவல், மருத்துவ निदान அல்ல.',
+        firstaid_title: 'முதல் உதவி',
+        tips_title: 'சுகாதார குறிப்புகள்',
+        hospitals_title: 'அருகிலுள்ள மருத்துவமனைகள்',
+        settings_title: 'அமைப்புகள்',
+        dark_mode: 'இருண்ட நிலை',
+        large_text: 'பெரிய எழுத்து',
+        high_contrast: 'உயர் எதிரொலி',
+        change_language: '🌐 மொழி மாற்று',
+        fa_labels: { cpr: 'CPR', burns: 'காயம்', snake: 'பாம்பு கடி', choking: 'மூச்சுத்திணறல்', bleeding: 'ரத்தம் வெளியேறல்', fracture: 'எலும்பு முறிவு', heat: 'வெயில் தாக்கம்', electric: 'மின்சாரம் அதிர்ச்சி' },
+        tips_labels: { hygiene: 'கை சுத்தம்', nutrition: 'போஷாக்கு', vaccination: 'தடுப்பூசி', water: 'பாதுகாப்பான நீர்', exercise: 'உடற்பயிற்சி', sleep: 'தூக்கம்', mental: 'மனநலம்', prevention: 'தடுப்பு' },
+        triage_levels: { critical: '🚨 அவசரம்! 108 ஐ அழைக்கவும்!', urgent: '⚠️ 24 மணிநேரத்தில் மருத்துவரை பார்க்கவும்', moderate: '⚡ அறிகுறிகளை கவனிக்கவும்', mild: '✅ வீட்டில் ஓய்வு' },
+        triage_recs: {
+          critical: ['108 ஐ அழைக்கவும்', 'கார் ஓட்ட வேண்டாம்', 'அமைதியாக இருங்கள்', 'மூச்சை சரிபார்க்கவும்'],
+          urgent: ['இன்று நேரம் பதிவு', 'அருகில் கவனிக்கவும்', 'ஓய்வு & தண்ணீர்', 'செயல்பாடுகள் தவிர்க்கவும்'],
+          moderate: ['1 முதல் 2 நாள் ஓய்வு', 'தேவையெனில் பாராசிடமோல்', 'வெந்நீர்', 'மாற்றம் இல்லையெனில் மருத்துவர்'],
+          mild: ['8 முதல் 10 கோப்பை நீர்', 'போதிய தூக்கம்', 'போஷமான உணவு', '2 முதல் 3 நாட்களில் மேம்பாடு']
+        },
+        firstaid_steps: {
+          cpr: ['சரிபார்க்கவும்', '108 அழைக்கவும்', '30 அழுத்தங்கள்', '2 மூச்சுகள்', 'மீண்டும்'],
+          burns: ['10 முதல் 20 நிமிடம் குளிர்விக்க', 'ஆபரணங்கள் அகற்று', 'மூடு', 'பனி/வெண்ணெய் இல்லை', 'மருத்துவமனை'],
+          snake: ['அமைதியாக இரு', 'இயங்காதே', 'இதயம் கீழே வைத்தல்', 'வெட்டு/உறிஞ்ச வேண்டாம்', 'பாம்பை குறிப்பிட்டு', 'மருத்துவமனை'],
+          choking: ['இருமல்', '5 பின்னடி அடிகள்', '5 ஹெய்ம்லிச்', 'மீண்டும்'],
+          bleeding: ['நேரடி அழுத்தம்', 'உயர்த்தி வைத்தல்', 'துணியை அகற்ற வேண்டாம்', 'அழுத்த இடம்', '108 அழைக்கவும்'],
+          fracture: ['அசைய வேண்டாம்', 'நகர்வை தடு', 'பனி', 'உயர்த்தி வைத்தல்', 'மருத்துவ உதவி'],
+          heat: ['குளிர்ந்த இடம்', 'ஆடை அகற்று', 'ஈர துணி', 'விசிறி', 'தண்ணீர்', '108 அழைக்கவும்'],
+          electric: ['தொட வேண்டாம்', 'மின் நிறுத்து', 'மின்கடத்தாத பொருளால் பிரி', 'தேவையெனில் CPR', '108 அழைக்கவும்']
+        },
+        tips_steps: {
+          hygiene: ['20 வினாடி சோப்பு கைகளில்', 'சாப்பிடும் முன்', '80% தொற்று குறையும்'],
+          nutrition: ['சமநிலை உணவு', '8 முதல் 10 கோப்பை நீர்', 'உப்பு/சர்க்கரை/எண்ணெய் குறை'],
+          vaccination: ['அட்டவணை பின்பற்று', 'நோய் தடுக்கும்', 'அனைவருக்கும் பாதுகாப்பு', 'ஆஷா ஆலோசனை'],
+          water: ['10 நிமிடம் கொதிக்க', 'மூடி சேமிக்க', 'அதிக வயிற்று கோளாறு தவிர்க்க'],
+          exercise: ['தினமும் 30 நிமிடம்', 'நடை/யோகா', 'நீரிழிவு/இதயம் நோய் தவிர்க்க'],
+          sleep: ['வயது 7 முதல் 8 மணி', 'குழந்தை 10 முதல் 12 மணி', 'ஒரே நேரம்', 'நோய் எதிர்ப்பு மேம்பாடு'],
+          mental: ['உணர்வுகள் பகிர்வு', 'ஆழமான மூச்சு', 'சமூக இணைப்பு', 'உதவி தேட'],
+          prevention: ['பூச்சுக்கூண்டு', 'உணவு மூடி', 'புகை/மது தவிர்', 'வழக்கமான பரிசோதனை']
+        },
+        recFever: 'பாராசிடமால் 500mg 6 மணி நேரத்திற்கு ஒருமுறை',
+        recFeverSponge: 'வெதுவெதுப்பான தண்ணீரால் ஸ்பாஞ்ச்',
+        recCough: 'வெந்நீர் + தேன்',
+        recCoughSteam: 'நாளுக்கு 2-3 முறை நீராவி',
+        recChest: 'உடனே நேராக உட்காரவும்',
+        recChestCall: 'வலி அதிகரித்தால் 108 அழைக்கவும்',
+        recBreath: 'முன் வளைந்து உட்கார, ஜன்னலை திறக்க',
+        recHeadache: 'இருண்ட அறையில் ஓய்வு',
+        recHeadacheCold: 'நெற்றியில் குளிர் பட்டு',
+        recVomit: 'ORS மெதுவாக குடிக்க',
+        recVomitNoFood: '4-6 மணி நேரம் கடின உணவு வேண்டாம்',
+        recDiarrhea: 'ஒவ்வொரு மலம் பிறகும் ORS',
+        recDiarrheaBRAT: 'வாழை, சாதம், தயிர்',
+        recChild: 'குழந்தையை 2 மணி நேரம் தோறும் பார்க்க',
+        recElderly: 'நோயாளியுடன் இருங்கள்',
+        recHydration: 'தினமும் 8-10 கண்ணாடி தண்ணீர்'
+      },
+      te: {
+        choose_language: 'మీ భాషను ఎంచుకోండి',
+        home_title: 'ఆరోగ్య అసిస్ట్',
+        sos: '🚨 108 అత్యవసరం',
+        check_symptoms: 'లక్షణాలను చూడండి',
+        first_aid: 'ప్రథమ చికిత్స',
+        health_tips: 'ఆరోగ్య సూచనలు',
+        nearby_hospitals: 'దగ్గర ఆసుపత్రులు',
+        triage_title: 'లక్షణాల మూల్యాంకనం',
+        name: 'పేరు',
+        age: 'వయసు',
+        gender_m: 'పురుషుడు',
+        gender_f: 'స్త్రీ',
+        gender_o: 'ఇతర',
+        describe_symptoms: 'లక్షణాలు వ్రాయండి',
+        voice_input: '🎤 వాయిస్ ఇన్‌పుట్',
+        analyze: '🧠 విశ్లేషణ',
+        results_title: 'ఫలితాలు',
+        new_assessment: '🆕 కొత్త మూల్యాంకనం',
+        speak: '🔊 మాట్లాడండి',
+        download_pdf: '📄 PDF డౌన్‌లోడ్',
+        disclaimer: 'ఇది మార్గదర్శక సమాచారం మాత్రమే, వైద్య నిర్ధారణ కాదు.',
+        firstaid_title: 'ప్రథమ చికిత్స',
+        tips_title: 'ఆరోగ్య సూచనలు',
+        hospitals_title: 'దగ్గర ఆసుపత్రులు',
+        settings_title: 'సెట్టింగ్స్',
+        dark_mode: 'డార్క్ మోడ్',
+        large_text: 'పెద్ద టెక్స్ట్',
+        high_contrast: 'హై కాన్ట్రాస్ట్',
+        change_language: '🌐 భాష మార్చండి',
+        fa_labels: { cpr: 'సీపీఆర్', burns: 'కాలి వేయడం', snake: 'పాము కాటు', choking: 'ఉక్కిరిబిక్కిరి', bleeding: 'రక్తస్రావం', fracture: 'ఎముక విరగడం', heat: 'వేడిమి దెబ్బ', electric: 'విద్యుత్ షాక్' },
+        tips_labels: { hygiene: 'చేతుల పరిశుభ్రత', nutrition: 'పోషణ', vaccination: 'టీకాలు', water: 'సురక్షిత నీరు', exercise: 'వ్యాయామం', sleep: 'నిద్ర', mental: 'మానసిక ఆరోగ్యం', prevention: 'నివారణ' },
+        triage_levels: { critical: '🚨 అత్యవసరం! 108 కు కాల్ చేయండి!', urgent: '⚠️ 24 గంటల్లో వైద్యుని చూపండి', moderate: '⚡ లక్షణాలను గమనించండి', mild: '✅ ఇంటిలో విశ్రాంతి' },
+        triage_recs: {
+          critical: ['108 కు కాల్ చేయండి', 'డ్రైవ్ చేయవద్దు', 'శాంతంగా ఉండండి', 'శ్వాసను పరీక్షించండి'],
+          urgent: ['ఈరోజు అపాయింట్మెంట్', 'జాగ్రత్తగా గమనించండి', 'విశ్రాంతి & నీరు', 'కార్యకలాపాలు నివారించండి'],
+          moderate: ['1 నుండి 2 రోజులు విశ్రాంతి', 'అవసరమైతే పారాసిటమాల్', 'గర్మ నీరు', 'మెరుగుదల లేకపోతే వైద్యుడు'],
+          mild: ['8 నుండి 10 గ్లాసుల నీరు', 'తగిన నిద్ర', 'పోషకాహారం', '2 నుండి 3 రోజుల్లో మెరుగుదల']
+        },
+        firstaid_steps: {
+          cpr: ['పరీక్షించండి', '108 కు కాల్', '30 కంప్రెషన్‌లు', '2 శ్వాసలు', 'పునరావృతం'],
+          burns: ['10 నుండి 20 నిమిషాలు చల్లబరచండి', 'నగలు తీసివేయండి', 'కవర్ చేయండి', 'ఐస్/బట్టర్ కాదు', 'ఆసుపత్రి'],
+          snake: ['శాంతించండి', 'నిశ్చలంగా ఉండండి', 'హృదయానికి దిగువన', 'కత్తిరించవద్దు/పీల్చవద్దు', 'పామును గమనించండి', 'ఆసుపత్రి'],
+          choking: ['దగ్గు చేయించండి', '5 బ్యాక్ బ్లోస్', '5 హైమ్‌లిచ్', 'పునరావృతం'],
+          bleeding: ['నేరుగా ఒత్తిడి', 'ఎత్తి ఉంచండి', 'గుడ్డ తీసివేయవద్దు', 'ప్రెషర్ పాయింట్', '108 కు కాల్'],
+          fracture: ['కదల్చవద్దు', 'అచలముగా ఉంచండి', 'ఐస్', 'ఎత్తి ఉంచండి', 'వైద్య సహాయం'],
+          heat: ['చల్లని ప్రదేశం', 'బట్టలు తీసివేయండి', 'తడి బట్టలు', 'ఫ్యాన్', 'నీరు', '108 కు కాల్'],
+          electric: ['తాకవద్దు', 'పవర్ ఆఫ్ చేయండి', 'కండక్టర్ కాని వస్తువుతో విడదీయండి', 'అవసరమైతే CPR', '108 కు కాల్']
+        },
+        tips_steps: {
+          hygiene: ['20సె కాసేపు సబ్బుతో', 'తినే ముందు', '80% సంక్రామ్యతలు తగ్గుతాయి'],
+          nutrition: ['సమతుల ఆహారం', '8 నుండి 10 గ్లాసుల నీరు', 'ఉప్పు/చక్కెర/నూనె తగ్గించండి'],
+          vaccination: ['పట్టిక పాటించండి', 'రోగాలు నివారిస్తాయి', 'అందరికీ సురక్షితం', 'ఆషా సలహా'],
+          water: ['10 నిమిషాలు మరిగించండి', 'మూతపెట్టండి', 'దస్తి/కాలరా నివారణ'],
+          exercise: ['రోజుకు 30 నిమిషాలు', 'నడక/యోగ', 'మధుమేహం/హృదయ రోగం నివారణ'],
+          sleep: ['వయోజనులు 7 నుండి 8 గం', 'పిల్లలు 10 నుండి 12 గం', 'ఒకే సమయం', 'రోగనిరోధక శక్తి మెరుగుపడుతుంది'],
+          mental: ['భావాలు చెప్పండి', 'లోతైన శ్వాస', 'సామాజిక సంబంధాలు', 'సహాయం కోరండి'],
+          prevention: ['దోమల వలలు', 'ఆహారం కవర్ చేయండి', 'పొగాకు/మద్యం నివారించండి', 'నియమిత పరీక్షలు']
+        },
+        recFever: 'పారాసిటమాల్ 500mg ప్రతి 6 గంటలకు',
+        recFeverSponge: 'గోరువెచ్చని నీటితో స్పాంజ్ చేయండి',
+        recCough: 'వెచ్చని నీరు + తేనె',
+        recCoughSteam: 'రోజుకు 2-3 సార్లు ఆవిరి',
+        recChest: 'తక్షణమే నిటారుగా కూర్చోండి',
+        recChestCall: 'నొప్పి పెరిగితే 108 కాల్ చేయండి',
+        recBreath: 'ముందుకు వాలి కూర్చోండి, కిటికీలు తెరచండి',
+        recHeadache: 'చీకటి గదిలో విశ్రాంతి',
+        recHeadacheCold: 'నుదుటిపై చల్లని పట్టు',
+        recVomit: 'ORS నెమ్మదిగా తాగండి',
+        recVomitNoFood: '4-6 గంటలు ఘనాహారం వద్దు',
+        recDiarrhea: 'ప్రతి సారి తర్వాత ORS',
+        recDiarrheaBRAT: 'అరటి, అన్నం, పెరుగు',
+        recChild: 'పిల్లను ప్రతి 2 గంటలకు పరిశీలించండి',
+        recElderly: 'రోగి దగ్గరే ఉండండి',
+        recHydration: 'రోజు 8-10 గ్లాసులు నీరు'
+      },
+      kn: {
+        choose_language: 'ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆರಿಸಿ',
+        home_title: 'ಆರೋಗ್ಯ ಅಸಿಸ್ಟ್',
+        sos: '🚨 108 ತುರ್ತು',
+        check_symptoms: 'ಲಕ್ಷಣ ಪರಿಶೀಲನೆ',
+        first_aid: 'ಮೊದಲ ನೆರವು',
+        health_tips: 'ಆರೋಗ್ಯ ಸಲಹೆಗಳು',
+        nearby_hospitals: 'ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆಗಳು',
+        triage_title: 'ಲಕ್ಷಣ ಮೌಲ್ಯಮಾಪನ',
+        name: 'ಹೆಸರು',
+        age: 'ವಯಸ್ಸು',
+        gender_m: 'ಪುರುಷ',
+        gender_f: 'ಸ್ತ್ರೀ',
+        gender_o: 'ಇತರೆ',
+        describe_symptoms: 'ಲಕ್ಷಣಗಳನ್ನು ಬರೆಯಿರಿ',
+        voice_input: '🎤 ಧ್ವನಿ ಇನ್‌ಪುಟ್',
+        analyze: '🧠 ವಿಶ್ಲೇಷಣೆ',
+        results_title: 'ಫಲಿತಾಂಶ',
+        new_assessment: '🆕 ಹೊಸ ಮೌಲ್ಯಮಾಪನ',
+        speak: '🔊 ಮಾತನಾಡಿ',
+        download_pdf: '📄 PDF ಡೌನ್‌ಲೋಡ್',
+        disclaimer: 'ಇದು ಮಾರ್ಗದರ್ಶನ ಮಾಹಿತಿ, ವೈದ್ಯಕೀಯ диагностис ಅಲ್ಲ.',
+        firstaid_title: 'ಮೊದಲ ನೆರವು',
+        tips_title: 'ಆರೋಗ್ಯ ಸಲಹೆಗಳು',
+        hospitals_title: 'ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆಗಳು',
+        settings_title: 'ಸೆಟ್ಟಿಂಗ್ಸ್',
+        dark_mode: 'ಡಾರ್ಕ್ ಮೋಡ್',
+        large_text: 'ದೊಡ್ಡ ಪಠ್ಯ',
+        high_contrast: 'ಹೆಚ್ಚು ವಿರುದ್ಧ',
+        change_language: '🌐 ಭಾಷೆ ಬದಲಿಸಿ',
+        fa_labels: { cpr: 'CPR', burns: 'ಬರ್ನ್ಸ್', snake: 'ಹಾವು ಕಚ್ಚು', choking: 'ಉಸಿರಾಟ ತೊಂದರೆ', bleeding: 'ರಕ್ತಸ್ರಾವ', fracture: 'ಎಲುಬು ಮುರಿತ', heat: 'ಹಿಟ್ ಸ್ಟ್ರೋಕ್', electric: 'ವಿದ್ಯುತ್ ಶಾಕ್' },
+        tips_labels: { hygiene: 'ಕೈ ಸ್ವಚ್ಛತೆ', nutrition: 'ಪೌಷ್ಠಿಕ', vaccination: 'ಲಸಿಕೆ', water: 'ಸುರಕ್ಷಿತ ನೀರು', exercise: 'ವ್ಯಾಯಾಮ', sleep: 'ನಿದ್ರೆ', mental: 'ಮಾನಸಿಕ ಆರೋಗ್ಯ', prevention: 'ತಡೆ' },
+        triage_levels: { critical: '🚨 ತುರ್ತು! 108 ಕರೆ ಮಾಡಿ!', urgent: '⚠️ 24 ಗಂಟೆಗಳಲ್ಲಿ ವೈದ್ಯರನ್ನು ಭೇಟಿ ಮಾಡಿ', moderate: '⚡ ಲಕ್ಷಣಗಳನ್ನು ಗಮನಿಸಿ', mild: '✅ ಮನೆಯಲ್ಲಿ ವಿಶ್ರಾಂತಿ' },
+        triage_recs: {
+          critical: ['108 ಕರೆ ಮಾಡಿ', 'ಡ್ರೈವ್ ಮಾಡಬೇಡಿ', 'ಶಾಂತವಾಗಿರಿ', 'ಉಸಿರಾಟ ಪರಿಶೀಲಿಸಿ'],
+          urgent: ['ಇಂದು ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್', 'ನಿಕಟವಾಗಿ ಗಮನಿಸಿ', 'ವಿಶ್ರಾಂತಿ & ನೀರು', 'ಚಟುವಟಿಕೆ ತಪ್ಪಿಸಿ'],
+          moderate: ['1 ರಿಂದ 2 ದಿನ ವಿಶ್ರಾಂತಿ', 'ಪ್ಯಾರಾಸಿಟಮಾಲ್ ಬೇಕಾದರೆ', 'ಬಿಸಿ ದ್ರವ', 'ಸुधಾರಣೆ ಇಲ್ಲದಿದ್ದರೆ ವೈದ್ಯರು'],
+          mild: ['8 ರಿಂದ 10 ಗ್ಲಾಸ್ ನೀರು', 'ಸಾಕಷ್ಟು ನಿದ್ರೆ', 'ಪೌಷ್ಠಿಕ ಆಹಾರ', '2 ರಿಂದ 3 ದಿನಗಳಲ್ಲಿ ಉತ್ತಮ']
+        },
+        firstaid_steps: {
+          cpr: ['ಪರಿಶೀಲಿಸಿ', '108 ಕರೆ', '30 ಒತ್ತಡಗಳು', '2 ಉಸಿರಾಟ', 'ಪುನರಾವರ್ತಿಸಿ'],
+          burns: ['10 ರಿಂದ 20 ನಿಮಿಷ ತಂಪಾಗಿಸಿ', 'ಆಭರಣ ತೆಗೆದು', 'ಮುಚ್ಚಿ', 'ಐಸ್/ಬೆಣ್ಣೆ ಬೇಡ', 'ಆಸ್ಪತ್ರೆ'],
+          snake: ['ಶಾಂತ', 'ಅಚಲ', 'ಹೃದಯಕ್ಕಿಂತ ಕೆಳಗೆ', 'ಕತ್ತರಿಸಬೇಡಿ/ಹೀರಬೇಡಿ', 'ಹಾವು ಗಮನಿಸಿ', 'ಆಸ್ಪತ್ರೆ'],
+          choking: ['ಕೆಮ್ಮಲು', '5 ಬೆನ್ನು ಬ್ಲೋಗಳು', '5 ಹೈಮ್‌ಲಿಚ್', 'ಪುನರಾವರ್ತಿಸಿ'],
+          bleeding: ['ನೇರ ಒತ್ತಡ', 'ಎತ್ತಿ ಇಡಿ', 'ಬಟ್ಟೆ ತೆಗೆಬೇಡಿ', 'ಒತ್ತಡ ಬಿಂದು', '108 ಕರೆ'],
+          fracture: ['ಸರಿಸಲಾರೆ', 'ಸ್ಥಿರಗೊಳಿಸಿ', 'ಐಸ್', 'ಎತ್ತಿ ಇಡಿ', 'ವೈದ್ಯಕೀಯ ಸಹಾಯ'],
+          heat: ['ತಂಪು ಸ್ಥಳ', 'ಬಟ್ಟೆ ತೆಗೆ', 'ಒದ್ದೆ ಬಟ್ಟೆ', 'ಫ್ಯಾನ್', 'ನೀರು', '108 ಕರೆ'],
+          electric: ['ಮುಟ್ಟಬೇಡಿ', 'ವಿದ್ಯುತ್ ಆಫ್', 'ವಾಹಕವಲ್ಲದರಿಂದ ಬೇರ್ಪಡಿಸಿ', 'ಅವಶ್ಯವಿದ್ದರೆ CPR', '108 ಕರೆ']
+        },
+        tips_steps: {
+          hygiene: ['20ಸೆ ಸಾಬೂನು', 'ತಿನ್ನುವ ಮೊದಲು', '80% ಸೋಂಕು ಕಡಿಮೆ'],
+          nutrition: ['ಸಮತೋಲನ ಆಹಾರ', '8 ರಿಂದ 10 ಗ್ಲಾಸ್ ನೀರು', 'ಉಪ್ಪು/ಸಕ್ಕರೆ/ಎಣ್ಣೆ ಕಡಿಮೆ'],
+          vaccination: ['ಕಾಲಪಟ್ಟಿ ಅನುಸರಿಸಿ', 'ರೋಗಗಳು ತಡೆ', 'ಎಲ್ಲರಿಗೂ ಸುರಕ್ಷಿತ', 'ಆಶಾ ಸಲಹೆ'],
+          water: ['10 ನಿಮಿಷ ಕುದಿಸಿ', 'ಮುಚ್ಚಿ ಸಂಗ್ರಹಿಸಿ', 'ಅತಿಸಾರ/ಕಾಲರಾ ತಡೆ'],
+          exercise: ['ಪ್ರತಿ ದಿನ 30 ನಿಮಿಷ', 'ನಡಿಗೆ/ಯೋಗ', 'ಮಧುಮೇಹ/ಹೃದಯ ತಡೆ'],
+          sleep: ['ವಯಸ್ಕರಿಗೆ 7 ರಿಂದ 8 ಗಂಟೆ', 'ಮಕ್ಕಳಿಗೆ 10 ರಿಂದ 12 ಗಂಟೆ', 'ಓರೆಯ ಸಮಯ', 'ರೋಗನಿರೋಧಕ ಶಕ್ತಿ ಉತ್ತಮ'],
+          mental: ['ಭಾವನೆಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಿ', 'ಆಳ ಉಸಿರಾಟ', 'ಸಾಮಾಜಿಕ ಬಾಂಧವ್ಯ', 'ಸಹಾಯ ಕೇಳಿ'],
+          prevention: ['ಸೊರಟೆ ಜಾಲ', 'ಆಹಾರ ಮುಚ್ಚಿ', 'ತುಪ್ಪ/ಮದ್ಯ ತಪ್ಪಿಸಿ', 'ನಿಯಮಿತ ತಪಾಸಣೆ']
+        },
+        recFever: 'ಪ್ಯಾರಾಸಿಟಮಾಲ್ 500mg ಪ್ರತಿ 6 ಗಂಟೆಗೆ',
+        recFeverSponge: 'ಗೊರಕೆ ನೀರಿನಿಂದ ಸ್ಪಾಂಜ್ ಮಾಡಿ',
+        recCough: 'ಬೆಚ್ಚಗಿನ ನೀರು + ಜೇನು',
+        recCoughSteam: 'ದಿನಕ್ಕೆ 2-3 ಬಾರಿ ಆವಿ',
+        recChest: 'ತಕ್ಷಣ ನೇರವಾಗಿ ಕುಳಿತುಕೊಳ್ಳಿ',
+        recChestCall: 'ನೋವು ಹೆಚ್ಚಾದರೆ 108 ಕರೆ',
+        recBreath: 'ಮುಂದುಗೆ ವಾಲಿ ಕುಳಿ, ಕಿಟಕಿಗಳನ್ನು ತೆರೆಯಿರಿ',
+        recHeadache: 'ಕತ್ತಲೆ ಕೊಠಡಿಯಲ್ಲಿ ವಿಶ್ರಾಂತಿ',
+        recHeadacheCold: 'ನೆತ್ತಿಗೆ ತಣ್ಣೀರು ಪಟ್ಟಿ',
+        recVomit: 'ORS ನಿಧಾನವಾಗಿ ಕುಡಿ',
+        recVomitNoFood: '4-6 ಗಂಟೆ ಘನ ಆಹಾರ ಬೇಡ',
+        recDiarrhea: 'ಪ್ರತಿ ಮಲದ ನಂತರ ORS',
+        recDiarrheaBRAT: 'ಬಾಳೆಹಣ್ಣು, ಅನ್ನ, ಮೊಸರು',
+        recChild: 'ಮಗುವನ್ನು ಪ್ರತಿ 2 ಗಂಟೆಗೆ ಪರಿಶೀಲಿಸಿ',
+        recElderly: 'ರೋಗಿಯ ಬಳಿಯೇ ಇರಿರಿ',
+        recHydration: 'ದಿನಕ್ಕೆ 8-10 ಗ್ಲಾಸ್ ನೀರು'
+      },
+      bn: {
+        choose_language: 'আপনার ভাষা নির্বাচন করুন',
+        home_title: 'আরোগ্য অ্যাসিস্ট',
+        sos: '🚨 108 জরুরি',
+        check_symptoms: 'লক্ষণ পরীক্ষা',
+        first_aid: 'প্রথম সাহায্য',
+        health_tips: 'স্বাস্থ্য পরামর্শ',
+        nearby_hospitals: 'নিকটবর্তী হাসপাতাল',
+        triage_title: 'লক্ষণ মূল্যায়ন',
+        name: 'নাম',
+        age: 'বয়স',
+        gender_m: 'পুরুষ',
+        gender_f: 'মহিলা',
+        gender_o: 'অন্যান্য',
+        describe_symptoms: 'লক্ষণ লিখুন',
+        voice_input: '🎤 ভয়েস ইনপুট',
+        analyze: '🧠 বিশ্লেষণ',
+        results_title: 'ফলাফল',
+        new_assessment: '🆕 নতুন মূল্যায়ন',
+        speak: '🔊 বলুন',
+        download_pdf: '📄 পিডিএফ ডাউনলোড',
+        disclaimer: 'এই তথ্য নির্দেশিকা, চিকিৎসা নির্ণয় নয়।',
+        firstaid_title: 'প্রথম সাহায্য',
+        tips_title: 'স্বাস্থ্য পরামর্শ',
+        hospitals_title: 'নিকটবর্তী হাসপাতাল',
+        settings_title: 'সেটিংস',
+        dark_mode: 'ডার্ক মোড',
+        large_text: 'বড় লেখা',
+        high_contrast: 'উচ্চ কনট্রাস্ট',
+        change_language: '🌐 ভাষা পরিবর্তন',
+        fa_labels: { cpr: 'সিপিআর', burns: 'পোড়া', snake: 'সাপের কামড়', choking: 'শ্বাসরুদ্ধ', bleeding: 'রক্তপাত', fracture: 'হাড় ভাঙা', heat: 'হিট স্ট্রোক', electric: 'বিদ্যুৎ শক' },
+        tips_labels: { hygiene: 'হাতের পরিষ্কার', nutrition: 'পুষ্টি', vaccination: 'টিকাকরণ', water: 'নিরাপদ পানি', exercise: 'ব্যায়াম', sleep: 'ঘুম', mental: 'মানসিক স্বাস্থ্য', prevention: 'প্রতিরোধ' },
+        triage_levels: { critical: '🚨 জরুরি! 108 নম্বরে কল করুন!', urgent: '⚠️ 24 ঘণ্টার মধ্যে ডাক্তার দেখান', moderate: '⚡ লক্ষণ পর্যবেক্ষণ করুন', mild: '✅ বাড়িতে বিশ্রাম' },
+        triage_recs: {
+          critical: ['108 নম্বরে কল করুন', 'গাড়ি চালাবেন না', 'শান্ত থাকুন', 'শ্বাস পরীক্ষা করুন'],
+          urgent: ['আজ অ্যাপয়েন্টমেন্ট করুন', 'কাছ থেকে পর্যবেক্ষণ', 'বিশ্রাম ও পানি', 'ক্রিয়াকলাপ এড়ান'],
+          moderate: ['1 থেকে 2 দিন বিশ্রাম', 'প্রয়োজন হলে প্যারাসিটামল', 'গরম তরল', 'উন্নতি না হলে ডাক্তার'],
+          mild: ['8 থেকে 10 গ্লাস পানি', 'পর্যাপ্ত ঘুম', 'পুষ্টিকর খাবার', '2 থেকে 3 দিনে উন্নতি']
+        },
+        firstaid_steps: {
+          cpr: ['পরীক্ষা করুন', '108 নম্বরে কল', '30 চাপ', '2 শ্বাস', 'পুনরাবৃত্তি'],
+          burns: ['10 থেকে 20 মিনিট ঠান্ডা করুন', 'গহনা সরান', 'ঢেকে দিন', 'বরফ/মাখন নয়', 'হাসপাতাল'],
+          snake: ['শান্ত থাকুন', 'স্থির থাকুন', 'হৃদয়ের নিচে রাখুন', 'কাটবেন/চুষবেন না', 'সাপ নোট করুন', 'হাসপাতাল'],
+          choking: ['কাশতে বলুন', '5 ব্যাক ব্লো', '5 হাইমলিখ', 'পুনরাবৃত্তি'],
+          bleeding: ['সরাসরি চাপ', 'উঁচু করে রাখুন', 'কাপড় সরাবেন না', 'চাপ পয়েন্ট', '108 নম্বরে কল'],
+          fracture: ['নড়াবেন না', 'স্থির করুন', 'বরফ', 'উঁচু করে রাখুন', 'চিকিৎসা সাহায্য'],
+          heat: ['ঠান্ডা জায়গা', 'কাপড় খুলুন', 'ভেজা কাপড়', 'পাখা', 'পানি', '108 নম্বরে কল'],
+          electric: ['ছোঁবেন না', 'বিদ্যুৎ বন্ধ করুন', 'অপরিবাহী দিয়ে পৃথক করুন', 'প্রয়োজন হলে সিপিআর', '108 নম্বরে কল']
+        },
+        tips_steps: {
+          hygiene: ['২০ সেকেন্ড সাবান', 'খাওয়ার আগে', '৮০% সংক্রমণ কমে'],
+          nutrition: ['সুষম খাবার', '৮-১০ গ্লাস পানি', 'লবণ/চিনি/তেল কমান'],
+          vaccination: ['সূচি অনুসরণ করুন', 'রোগ প্রতিরোধ', 'সবার জন্য নিরাপদ', 'আশা কর্মীদের পরামর্শ'],
+          water: ['১০ মিনিট ফুটান', 'ঢেকে রাখুন', 'ডায়রিয়া/কলেরা প্রতিরোধ'],
+          exercise: ['প্রতিদিন ৩০ মিনিট', 'হাঁটা/যোগা', 'ডায়াবেটিস/হার্ট রোগ প্রতিরোধ'],
+          sleep: ['প্রাপ্তবয়স্ক ৭-৮ ঘন্টা', 'শিশু ১০-১২ ঘন্টা', 'একই সময়', 'রোগ প্রতিরোধ ক্ষমতা বাড়ে'],
+          mental: ['অনুভূতি বলুন', 'গভীর শ্বাস', 'সামাজিক সম্পর্ক', 'সাহায্য নিন'],
+          prevention: ['মশারি', 'খাবার ঢেকে রাখুন', 'তামাক/মদ এড়ান', 'নিয়মিত চেকআপ']
+        },
+        recFever: 'প্যারাসিটামল 500mg প্রতি ৬ ঘণ্টায়',
+        recFeverSponge: 'হালকা গরম পানিতে স্পঞ্জ করুন',
+        recCough: 'গরম পানি + মধু',
+        recCoughSteam: 'দিনে ২-৩ বার ভাপ নিন',
+        recChest: 'তাৎক্ষণিক সোজা হয়ে বসুন',
+        recChestCall: 'ব্যথা বাড়লে 108 কল করুন',
+        recBreath: 'সামনে ঝুঁকে বসুন, জানালা খুলুন',
+        recHeadache: 'অন্ধকার ঘরে বিশ্রাম',
+        recHeadacheCold: 'কপালে ঠান্ডা সেঁক',
+        recVomit: 'ORS ধীরে ধীরে পান করুন',
+        recVomitNoFood: '৪-৬ ঘণ্টা শক্ত খাবার নয়',
+        recDiarrhea: 'প্রতিটি মলত্যাগের পর ORS',
+        recDiarrheaBRAT: 'কলা, ভাত, দই',
+        recChild: 'শিশুকে প্রতি ২ ঘণ্টায় দেখুন',
+        recElderly: 'রোগীর কাছে থাকুন',
+        recHydration: 'প্রতিদিন ৮-১০ গ্লাস পানি'
+      }
+    };
+    const recogLangMap = { en: 'en-IN', hi: 'hi-IN', ta: 'ta-IN', te: 'te-IN', kn: 'kn-IN', bn: 'bn-IN' };
+    const voskModels = {
+      en: './models/vosk-model-small-en-us-0.15.tar.gz',
+      hi: './models/vosk-model-small-hi-in-0.22.tar.gz',
+      ta: './models/vosk-model-small-ta-in-0.22.tar.gz',
+      te: './models/vosk-model-small-te-in-0.22.tar.gz',
+      kn: './models/vosk-model-small-kn-in-0.22.tar.gz',
+      bn: './models/vosk-model-small-bn-in-0.22.tar.gz'
+    };
+    const state = {
+      currentLang: localStorage.getItem('ar_lang') || 'en',
+      settings: JSON.parse(localStorage.getItem('ar_settings') || '{"dark":false,"large":false,"contrast":false}'),
+      history: JSON.parse(localStorage.getItem('ar_history') || '[]'),
+      gender: 'male'
+    };
+    function saveSettings() { localStorage.setItem('ar_settings', JSON.stringify(state.settings)); }
+    function pushHistory(entry) {
+      state.history.unshift(entry);
+      if (state.history.length > 50) state.history.pop();
+      localStorage.setItem('ar_history', JSON.stringify(state.history));
+    }
+    function setLang(l) {
+      state.currentLang = l;
+      localStorage.setItem('ar_lang', l);
+      renderTexts();
+      prefetchOfflineVoiceAssets(l);
+      updateOfflineVoiceBadge();
+    }
+    function $(id) { return document.getElementById(id); }
+    function show(id) {
+      ['splash','lang-select','home','triage','results','firstaid','tips','hospitals','yoga','settings'].forEach(x => $(x).classList.add('hidden'));
+      $(id).classList.remove('hidden');
+    }
+    function renderTexts() {
+      const t = tdict[state.currentLang];
+      if (!t) return;
+      $('choose-language').textContent = t.choose_language;
+      $('home-title').textContent = t.home_title;
+      if ($('emergency-title')) $('emergency-title').textContent = t.emergency_contacts || 'Emergency Contacts';
+      if ($('emAmbulance')) $('emAmbulance').textContent = t.em_ambulance || '🚨 Ambulance: 108';
+      if ($('emPolice')) $('emPolice').textContent = t.em_police || '🚔 Police: 100';
+      if ($('emWomen')) $('emWomen').textContent = t.em_women || '👩 Women Helpline: 1091';
+      if ($('emChild')) $('emChild').textContent = t.em_child || '👶 Child Helpline: 1098';
+      if ($('addContactBtn')) $('addContactBtn').textContent = t.add_contact || '➕ Add Custom Contact';
+      $('card-triage-txt').textContent = t.check_symptoms;
+      $('card-firstaid-txt').textContent = t.first_aid;
+      $('card-tips-txt').textContent = t.health_tips;
+      $('card-hospitals-txt').textContent = t.nearby_hospitals;
+      if ($('card-yoga-txt')) $('card-yoga-txt').textContent = t.yoga_asanas || 'Yoga Asanas';
+      $('triage-title').textContent = t.triage_title;
+      $('label-name').textContent = t.name;
+      $('label-age').textContent = t.age;
+      $('genderMale').textContent = t.gender_m;
+      $('genderFemale').textContent = t.gender_f;
+      $('genderOther').textContent = t.gender_o;
+      $('label-symptoms').textContent = t.describe_symptoms;
+      $('voiceBtn').textContent = t.voice_input;
+      renderSymptomButtons();
+      updateSelectedDisplay('');
+      updateOfflineVoiceBadge();
+      $('analyzeBtn').textContent = t.analyze;
+      $('results-title').textContent = t.results_title;
+      if ($('pred-title')) $('pred-title').textContent = t.pred_title || 'Possible Diseases';
+      $('newAssessBtn').textContent = t.new_assessment;
+      $('speakBtn').textContent = t.speak;
+      $('pdfBtn').textContent = t.download_pdf;
+      $('disclaimer').textContent = t.disclaimer;
+      $('firstaid-title').textContent = t.firstaid_title;
+      if ($('yoga-title')) $('yoga-title').textContent = t.yoga_title || 'Yoga Asanas';
+      $('tips-title').textContent = t.tips_title;
+      $('hospitals-title').textContent = t.hospitals_title;
+      if ($('enableLocationBtn')) $('enableLocationBtn').textContent = t.enable_location || '🔓 Enable Location';
+      if ($('pinInput')) $('pinInput').placeholder = t.enter_pin || 'Enter PIN Code';
+      if ($('pinSearchBtn')) $('pinSearchBtn').textContent = t.search_pin || '🔎 Search by PIN';
+      if ($('cachedTitle')) $('cachedTitle').textContent = t.cached_hospitals || 'Cached Hospitals (offline)';
+      $('settings-title').textContent = t.settings_title;
+      $('dark-mode-label').textContent = t.dark_mode;
+      $('large-text-label').textContent = t.large_text;
+      $('high-contrast-label').textContent = t.high_contrast;
+      if ($('tts-voice-label')) $('tts-voice-label').textContent = t.tts_voice_label || 'TTS Voice';
+      $('changeLangBtn').textContent = t.change_language;
+      $('changeLangBtn2').textContent = t.change_language;
+      const fl = t.fa_labels;
+      $('fa-cpr').textContent = fl.cpr; $('fa-burns').textContent = fl.burns; $('fa-snake').textContent = fl.snake; $('fa-choking').textContent = fl.choking; $('fa-bleeding').textContent = fl.bleeding; $('fa-fracture').textContent = fl.fracture; $('fa-heat').textContent = fl.heat; $('fa-electric').textContent = fl.electric;
+      const tl = t.tips_labels;
+      $('tip-hygiene').textContent = tl.hygiene; $('tip-nutrition').textContent = tl.nutrition; $('tip-vaccination').textContent = tl.vaccination; $('tip-water').textContent = tl.water; $('tip-exercise').textContent = tl.exercise; $('tip-sleep').textContent = tl.sleep; $('tip-mental').textContent = tl.mental; $('tip-prevention').textContent = tl.prevention;
+    }
+    const baseSymptoms = [
+      { key: 'fever', emoji: '🌡️' },
+      { key: 'cough', emoji: '💨' },
+      { key: 'cold', emoji: '🤧' },
+      { key: 'chest pain', emoji: '❤️' },
+      { key: 'headache', emoji: '😵‍💫' },
+      { key: 'stomach pain', emoji: '🤰' },
+      { key: 'vomiting', emoji: '🤮' },
+      { key: 'diarrhea', emoji: '💩' },
+      { key: 'body pain', emoji: '💪' },
+      { key: 'breathing difficulty', emoji: '🌬️' }
+    ];
+    const symptomTranslations = {
+      en: { 'fever':'Fever','cough':'Cough','cold':'Cold','chest pain':'Chest Pain','headache':'Headache','stomach pain':'Stomach Pain','vomiting':'Vomiting','diarrhea':'Diarrhea','body pain':'Body Pain','breathing difficulty':'Breathing Difficulty' },
+      hi: { 'fever':'बुखार','cough':'खांसी','cold':'जुकाम','chest pain':'सीने में दर्द','headache':'सिरदर्द','stomach pain':'पेट दर्द','vomiting':'उल्टी','diarrhea':'दस्त','body pain':'शरीर में दर्द','breathing difficulty':'सांस लेने में कठिनाई' },
+      ta: { 'fever':'காய்ச்சல்','cough':'இருமல்','cold':'சளி','chest pain':'மார்பு வலி','headache':'தலைவலி','stomach pain':'வயிற்று வலி','vomiting':'வாந்தி','diarrhea':'வயிற்றுப்போக்கு','body pain':'உடல் வலி','breathing difficulty':'மூச்சுத்திணறல்' },
+      te: { 'fever':'జ్వరం','cough':'దగ్గు','cold':'జలుబు','chest pain':'ఛాతి నొప్పి','headache':'తలనొప్పి','stomach pain':'కడుపు నొప్పి','vomiting':'వాంతులు','diarrhea':'అతిసారం','body pain':'శరీర నొప్పి','breathing difficulty':'శ్వాసలో ఇబ్బంది' },
+      kn: { 'fever':'ಜ್ವರ','cough':'ಕೆಮ್ಮು','cold':'ಜೂಕಾಂ','chest pain':'ಛಾತಿ ನೋವು','headache':'ತಲೆನೋವು','stomach pain':'ಹೊಟ್ಟೆ ನೋವು','vomiting':'ವಾಂತಿ','diarrhea':'ಅತಿಸಾರ','body pain':'ದೇಹ ನೋವು','breathing difficulty':'ಉಸಿರಾಟ ತೊಂದರೆ' },
+      bn: { 'fever':'জ্বর','cough':'কাশি','cold':'সর্দি','chest pain':'বুকে ব্যথা','headache':'মাথাব্যথা','stomach pain':'পেট ব্যথা','vomiting':'বমি','diarrhea':'ডায়রিয়া','body pain':'শরীর ব্যথা','breathing difficulty':'শ্বাসকষ্ট' }
+    };
+    function renderSymptomButtons() {
+      const L = state.currentLang || 'en';
+      const tr = symptomTranslations[L] || symptomTranslations.en;
+      const html = baseSymptoms.map(s => {
+        const label = tr[s.key] || s.key;
+        return '<button class="symptom-btn" data-symptom="'+s.key+'">'+s.emoji+' '+label+'</button>';
+      }).join('');
+      const el = $('symptomButtons');
+      if (el) el.innerHTML = html;
+    }
+    function updateSelectedDisplay(symptoms) {
+      const el = $('selectedSymptoms');
+      if (!el) return;
+      el.innerHTML = symptoms ? ('✅ Selected: ' + symptoms) : 'No symptoms selected';
+    }
+    async function prefetchOfflineVoiceAssets(lang) {
+      const modelUrl = voskModels[lang] || voskModels.en;
+      const urls = [
+        'https://cdn.jsdelivr.net/npm/vosk-browser@0.0.5/dist/vosk.js',
+        modelUrl
+      ];
+      if ('serviceWorker' in navigator) {
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          reg.active && reg.active.postMessage({ type: 'CACHE_URLS', payload: urls });
+        } catch {}
+      }
+    }
+    async function isModelCached(lang) {
+      try {
+        const url = voskModels[lang] || voskModels.en;
+        const res = await caches.match(url);
+        return !!res;
+      } catch { return false; }
+    }
+    async function updateOfflineVoiceBadge() {
+      const badge = $('offlineVoiceBadge');
+      if (!badge) return;
+      const ready = await isModelCached(state.currentLang);
+      badge.style.display = ready ? 'inline-block' : 'none';
+    }
+    function applySettings() {
+      document.documentElement.setAttribute('data-theme', state.settings.dark ? 'dark' : 'light');
+      document.body.classList.toggle('large-text', !!state.settings.large);
+      document.body.classList.toggle('high-contrast', !!state.settings.contrast);
+      $('darkModeToggle').checked = !!state.settings.dark;
+      $('largeTextToggle').checked = !!state.settings.large;
+      $('highContrastToggle').checked = !!state.settings.contrast;
+    }
+    function initEvents() {
+      document.querySelectorAll('#lang-select .card').forEach(c => c.addEventListener('click', () => { setLang(c.dataset.lang); show('home'); }));
+      $('settingsBtn').onclick = () => show('settings');
+      $('changeLangBtn').onclick = () => show('lang-select');
+      $('changeLangBtn2').onclick = () => show('lang-select');
+      $('card-triage').onclick = () => show('triage');
+      $('card-firstaid').onclick = () => show('firstaid');
+      $('card-tips').onclick = () => show('tips');
+      $('card-hospitals').onclick = () => show('hospitals');
+      $('card-yoga').onclick = () => { renderYoga(); show('yoga'); };
+      $('backHome1').onclick = () => show('home');
+      $('backHome2').onclick = () => show('home');
+      $('backHome3').onclick = () => show('home');
+      $('backHome4').onclick = () => show('home');
+      $('backHome5').onclick = () => show('home');
+      $('backHome6').onclick = () => show('home');
+      if ($('backHome7')) $('backHome7').onclick = () => show('home');
+      if (window.speechSynthesis) {
+        speechSynthesis.addEventListener('voiceschanged', populateTTSVoices);
+      }
+      if ($('ttsVoiceSelect')) {
+        $('ttsVoiceSelect').addEventListener('change', () => {
+          const sel = $('ttsVoiceSelect');
+          const name = sel.value;
+          const lang = sel.options[sel.selectedIndex].dataset.lang || '';
+          localStorage.setItem('ttsVoiceName', name);
+          localStorage.setItem('ttsVoiceLang', lang);
+        });
+      }
+      if ($('emAmbulance')) $('emAmbulance').onclick = () => { location.href = 'tel:108'; };
+      if ($('emPolice')) $('emPolice').onclick = () => { location.href = 'tel:100'; };
+      if ($('emWomen')) $('emWomen').onclick = () => { location.href = 'tel:1091'; };
+      if ($('emChild')) $('emChild').onclick = () => { location.href = 'tel:1098'; };
+      if ($('addContactBtn')) $('addContactBtn').onclick = addCustomContact;
+      document.querySelectorAll('.gender .toggle').forEach(el => el.addEventListener('click', () => {
+        document.querySelectorAll('.gender .toggle').forEach(x => x.classList.remove('active'));
+        el.classList.add('active');
+        state.gender = el.dataset.gender;
+      }));
+      $('voiceBtn').onclick = startVoiceInput;
+      $('analyzeBtn').onclick = analyzeSymptoms;
+      $('newAssessBtn').onclick = () => { $('symptomsInput').value=''; $('nameInput').value=''; $('ageInput').value=''; show('triage'); };
+      $('speakBtn').onclick = speak;
+      $('pdfBtn').onclick = downloadPDF;
+      if ($('sendSmsBtn')) $('sendSmsBtn').onclick = sendReport;
+      $('findHospitalsBtn').onclick = findHospitals;
+      if ($('enableLocationBtn')) $('enableLocationBtn').onclick = () => findHospitals(true);
+      if ($('pinSearchBtn')) $('pinSearchBtn').onclick = findHospitalsByPIN;
+      $('darkModeToggle').onchange = e => { state.settings.dark = e.target.checked; saveSettings(); applySettings(); };
+      $('largeTextToggle').onchange = e => { state.settings.large = e.target.checked; saveSettings(); applySettings(); };
+      $('highContrastToggle').onchange = e => { state.settings.contrast = e.target.checked; saveSettings(); applySettings(); };
+      prefetchOfflineVoiceAssets(state.currentLang);
+      updateOfflineVoiceBadge();
+      window.addEventListener('online', () => { const s=$('voiceStatus'); if (s) { s.innerHTML='🟢 Online - Voice ready'; s.style.color='#28a745'; } });
+      window.addEventListener('offline', () => { const s=$('voiceStatus'); if (s) { s.innerHTML='📱 Offline - Use text'; s.style.color='#dc3545'; } });
+      const sb = $('symptomButtons');
+      if (sb) {
+        sb.addEventListener('click', (e) => {
+          const btn = e.target.closest('.symptom-btn');
+          if (!btn) return;
+          btn.classList.toggle('selected');
+          const selected = Array.from(document.querySelectorAll('#symptomButtons .symptom-btn.selected')).map(b => b.dataset.symptom).join(', ');
+          $('symptomsInput').value = selected;
+          updateSelectedDisplay(selected);
+        });
+      }
+    }
+    function sendReport() {
+      const report = ($('reportText') && $('reportText').value) || '';
+      let savedContacts = [];
+      try { savedContacts = JSON.parse(localStorage.getItem('emergencyContacts') || '[]'); } catch {}
+      if (!savedContacts || savedContacts.length === 0) {
+        alert('No emergency contacts saved. Please add contacts first.');
+        return;
+      }
+      savedContacts.forEach(contact => {
+        const num = String(contact || '').replace(/\D+/g,'');
+        if (!num) return;
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        const smsUrl = isIOS ? (`sms:${num}&body=${encodeURIComponent(report)}`) : (`sms:${num}?body=${encodeURIComponent(report)}`);
+        try { window.location.href = smsUrl; } catch { window.open(smsUrl, '_blank'); }
+      });
+      console.log(`SMS intent opened for ${savedContacts.length} contacts`);
+    }
+    function populateTTSVoices() {
+      if (!window.speechSynthesis || !$('ttsVoiceSelect')) return;
+      const targetLang = langCodes[state.currentLang] || 'en-IN';
+      const shortLang = (state.currentLang || 'en').toLowerCase();
+      const voices = speechSynthesis.getVoices() || [];
+      const filtered = voices.filter(v => {
+        const L = (v.lang || '').toLowerCase();
+        return L === targetLang.toLowerCase() || L.startsWith(shortLang + '-') || L.startsWith(shortLang);
+      });
+      const sel = $('ttsVoiceSelect');
+      sel.innerHTML = filtered.map(v => '<option data-lang="'+(v.lang||'')+'" value="'+(v.name||'')+'">'+(v.name||'')+' ('+(v.lang||'')+')</option>').join('') || voices.map(v => '<option data-lang="'+(v.lang||'')+'" value="'+(v.name||'')+'">'+(v.name||'')+' ('+(v.lang||'')+')</option>').join('');
+      const savedName = localStorage.getItem('ttsVoiceName');
+      const idx = Array.from(sel.options).findIndex(o => o.value === savedName);
+      sel.selectedIndex = idx >= 0 ? idx : 0;
+    }
+    function triageKeywords() {
+      return {
+        fever: ['fever','bukhar','बुखार','காய்ச்சல்','జ్వరం','ಜ್ವರ','জ্বর'],
+        cough: ['cough','khansi','खांसी','இருமல்','దగ్గు','ಕೆಮ್ಮು','কাশি'],
+        pain: ['pain','dard','दर्द','வலி','నొప్పి','ನೋವು','ব্যথা'],
+        joint_pain: ['joint pain','जोड़ों का दर्द','மூட்டு வலி','జాయింట్ నొప్పి','ಸಂಧಿ ನೋವು','জয়েন্টের ব্যথা'],
+        rash: ['rash','चकत्ते','சரும கட்டிகள்','దద్దుర్లు','ಚರ್ಮದ ಕಲೆ','র‍্যাশ'],
+        fatigue: ['fatigue','थकान','சோர்வு','అలసట','ದಣಿವು','ক্লান্তি'],
+        weight_loss: ['weight loss','वजन कम','எடையிழப்பு','బరువు తగ్గడం','ತೂಕ ಇಳಿಕೆ','ওজন কমা'],
+        neck_swelling: ['neck swelling','गर्दन सूजन','கழுத்து வீக்கம்','మెడ ఊబ్బు','ಕುತ್ತಿಗೆ ಉಬ್ಬು','গলার ফোলা'],
+        weight_gain: ['weight gain','वजन बढ़ना','எடை அதிகரிப்பு','బరువు పెరగడం','ತೂಕ ಹೆಚ್ಚಳ','ওজন বৃদ্ধি'],
+        frequent_urination: ['frequent urination','बार-बार पेशाब','அடிக்கடி சிறுநீர்','తరచుగా మూత్రం','ಪದೇ ಪದೇ ಮೂತ್ರ', 'বারবার প্রস্রাব'],
+        thirst: ['thirst','प्यास','தாகம்','దాహం','ದಾಹ','পিপাসা'],
+        eye_pain: ['eye pain','आँख में दर्द','கண் வலி','కంటి నొప్పి','ಕಣ್ಣು ನೋವು','চোখে ব্যথা'],
+        abdominal_pain: ['abdominal pain','पेट दर्द','வயிற்று வலி','కడుపు నొప్పి','ಹೊಟ್ಟೆ ನೋವು','পেট ব্যথা'],
+        night_sweats: ['night sweats','रात में पसीना','இரவு வியர்வை','రాత్రి చెమటలు','ರಾತ್ರಿ ಬೆವರು','রাতে ঘাম'],
+        neck_stiffness: ['neck stiffness','गर्दन अकड़न','கழுத்து இறுக்கம்','మెడ గట్టిపడటం','ಕುತ್ತಿಗೆ ಕಾಕು', 'গলার শক্তভাব'],
+        severe_headache: ['severe headache','तेज सिरदर्द','கடுமையான தலைவலி','తీవ్ర తలనొప్పి','ತೀವ್ರ ತಲೆನೋವು','তীব্র মাথাব্যথা'],
+        headache: ['headache','sir dard','सिर दर्द','தலைவலி','తలనొప్పి','ತಲೆನೋವು','মাথাব্যথা'],
+        body_pain: ['body pain','शरीर दर्द','உடல் வலி','శరీర నొప్పి','ದೇಹ ನೋವು','শরীর ব্যথা'],
+        chills: ['chills','कँपकँपी','குளிர்த்திரை','చలి వణుకు','ಚಳಿ ನಡುಗು','কাঁপুনি'],
+        chest_pain: ['chest pain','सीने में दर्द','மார்பு வலி','ఛాతి నొప్పి','ಛಾತಿ ನೋವು','বুকে ব্যথা'],
+        breathing_diff: ['breathing difficulty','सांस लेने में परेशानी','மூச்சுத் திணறல்','శ్వాస ఇబ్బంది','ಉಸಿರಾಟ ತೊಂದರೆ','শ্বাসকষ্ট'],
+        sweating: ['sweating','पसीना','வியர்வை','చెమటలు','ಬೆವರು','ঘাম'],
+        stroke_signs: ['weakness one side','face droop','speech slur','लकवा','चेहरा टेढ़ा','बोली लड़खड़ाना','ஒரு பக்கம் பலவீனம்','முகம் சுளுக்கு','பேச்சு சொறுக்கல்','ఒక వైపు బలహీనత','ముఖం వంగడం','మాట తడబడటం','ಒಂದು ಬದಿ ದುರ್ಬಲತೆ','ಮುಖ ತಿರುಗು','ಮಾತು ಜಾರಿಕೆ','একপাশ দুর্বলতা','মুখ বেঁকে যাওয়া','বাকজড়তা'],
+        unconscious: ['unconscious','बेहोश','மயக்கம்','చేతులేని','ಅಚೇತನ','অচেতন'],
+        severe_bleeding: ['severe bleeding','भारी रक्तस्राव','கடுமையான ரத்தக்கசிவு','తీవ్ర రక్తస్రావం','ತೀವ್ರ ರಕ್ತಸ್ರಾವ','চরম রক্তপাত'],
+        cannot_breathe: ['cannot breathe','सांस नहीं','மூச்சு இல்லை','శ్వాస లేదు','ಉಸಿರಿಲ್ಲ','শ্বাস নিতে পারছে না'],
+        dehydration: ['dehydration','निर्जलीकरण','நீரிழப்பு','డీహైడ్రేషన్','ದ್ರವ ಹೀನತೆ','শরীরের পানি কমে যাওয়া'],
+        vomiting: ['vomiting','उल्टी','வாந்தி','వాంతి','ಓಕು', 'বমি'],
+        diarrhea: ['diarrhea','दस्त','அடிக்கடி மலத்வாரம்','అತిసారం','ಅತಿಸಾರ','ডায়রিয়া'],
+        migraine: ['migraine','माइग्रेन','மைக்ரேன்','మైగ్రేన్','ಮೈಗ್ರೇನ್','মাইগ্রেন'],
+        uti: ['uti','मूत्र संक्रमण','மூத்திர பாதை தொற்று','మూత్ర మార్గ ఇన్‌ఫెక్షన్','ಮೂತ್ರ ಮಾರ್ಗದ ಸೋಂಕು','মূত্রনালি সংক্রমণ'],
+        cold: ['cold','जुकाम','சளி','జలుబు','ಜಲದೋಷ','সর্দি'],
+        dengue: ['dengue','डेंगू','டெங்கு','డెంగ్యూ','ಡೆಂಗ್ಯು','ডেঙ্গু'],
+        malaria: ['malaria','मलेरिया','குருதிக்காய்ச்சல்','మలేరియా','ಮಲೇರಿಯಾ','ম্যালেরিয়া'],
+        pneumonia: ['pneumonia','निमोनिया','நிமோனியா','న్యుమోనియా','ನ್ಯುಮೋನಿಯಾ','নিউমোনিয়া'],
+        high_fever: ['high fever','तेज बुखार','உயர் காய்ச்சல்','ఎక్కువ జ్వరం','ಉಚ್ಚ ಜ್ವರ','উচ্চ জ্বর']
+      };
+    }
+    function tokenize(text) {
+      const s = text.toLowerCase();
+      return s.split(/[^a-z\u0900-\u097F\u0980-\u09FF\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D80-\u0DFF\u0E00-\u0E7F]+/).filter(Boolean);
+    }
+    function hasAny(text, arr) {
+      const s = text.toLowerCase();
+      return arr.some(k => s.includes(k));
+    }
+    function getSymptomSpecificRecs(symptoms, urgency, age) {
+      const s = (symptoms || '').toLowerCase();
+      const L = state.currentLang;
+      const T = tdict;
+      const t = T[L] || {};
+      let recs = [];
+      if (urgency === '🔴 HIGH') {
+        recs.push(t.emergency1 || 'Call 108 ambulance immediately');
+        recs.push(t.emergency2 || 'Do not delay, go to hospital now');
+        return recs;
+      }
+      if (s.includes('chest pain') && s.includes('breath')) {
+        recs.push(t.cardiac1 || 'Sit upright, loosen tight clothes');
+        recs.push(t.cardiac2 || 'Chew aspirin if available');
+        recs.push(t.cardiac3 || 'Call 108 if pain spreads to arm or jaw');
+      } else if (s.includes('fever') && s.includes('body pain')) {
+        recs.push(t.dengue1 || 'Paracetamol 500mg every 6 hours');
+        recs.push(t.dengue2 || 'Coconut water 2-3 glasses daily');
+        recs.push(t.dengue3 || 'Monitor urine output');
+      } else if (s.includes('vomiting') && s.includes('diarrhea')) {
+        recs.push(t.gastro1 || 'ORS after every loose motion');
+        recs.push(t.gastro2 || 'Banana, rice, curd, toast diet');
+        recs.push(t.gastro3 || 'Avoid milk for 48 hours');
+      } else if (s.includes('cough') && s.includes('fever')) {
+        recs.push(t.resp1 || 'Steam inhalation 3 times daily');
+        recs.push(t.resp2 || 'Warm water with honey every 2 hours');
+        recs.push(t.resp3 || 'Elevate head while sleeping');
+      } else if (s.includes('headache')) {
+        recs.push(t.headache1 || 'Rest in a dark quiet room');
+        recs.push(t.headache2 || 'Cold compress on forehead');
+        recs.push(t.headache3 || 'Hydrate and take paracetamol');
+      } else {
+        recs.push(t.low1 || 'Rest and hydration 8-10 glasses');
+        recs.push(t.low2 || 'Paracetamol if fever or pain');
+        recs.push(t.low3 || 'Monitor for 24-48 hours');
+      }
+      if (age < 5) recs.push(t.recChild || 'Monitor child every 2 hours');
+      if (age > 65) recs.push(t.recElderly || 'Stay with the patient');
+      return recs.slice(0, 5);
+    }
+    function normalizeTTS(text, lang) {
+      const m = {
+        hi: ['०','१','२','३','४','५','६','७','८','९'],
+        bn: ['০','১','২','৩','৪','৫','৬','৭','৮','৯'],
+        ta: ['௦','௧','௨','௩','௪','௫','௬','௭','௮','௯'],
+        te: ['౦','౧','౨','౩','౪','౫','౬','౭','౮','౯'],
+        kn: ['೦','೧','೨','೩','೪','೫','೬','೭','೮','೯'],
+        en: null
+      };
+      let out = (text || '').normalize('NFC');
+      const map = m[lang];
+      if (map) {
+        out = out.replace(/[0-9]/g, d => map[d.charCodeAt(0)-48]);
+      }
+      if (lang === 'hi' || lang === 'bn') {
+        out = out.replace(/\.\s*/g, '। ');
+      }
+      return out.trim();
+    }
+    function analyzeSymptoms() {
+      const name = $('nameInput').value.trim() || 'Unknown';
+      const age = parseInt($('ageInput').value || '0', 10);
+      const gender = state.gender;
+      const desc = $('symptomsInput').value.trim();
+      const t = tdict[state.currentLang];
+      const weights = { 'chest pain': 10, 'breathing difficulty': 9, 'fever': 7, 'vomiting': 6, 'diarrhea': 6, 'cough': 5, 'headache': 4, 'stomach pain': 4, 'body pain': 3, 'cold': 2 };
+      const list = desc.toLowerCase().split(/[,+]/).map(s => s.trim()).filter(Boolean);
+      let score = 0;
+      list.forEach(sym => { score += weights[sym] || 2; });
+      const mult = (age < 5 || age > 65) ? 1.3 : 1.0;
+      score = Math.round(score * mult);
+      let urgency = '🟢 LOW';
+      let topDisease = 'Viral Fever/Minor Issue';
+      let confidence = 65;
+      if (score >= 20) { urgency = '🔴 HIGH'; topDisease = 'Emergency - Hospital Now'; confidence = 92; }
+      else if (score >= 12) { urgency = '🟡 MEDIUM'; topDisease = 'Infection Suspected'; confidence = 78; }
+      const levelKey = urgency.includes('HIGH') ? 'critical' : urgency.includes('MEDIUM') ? 'moderate' : 'mild';
+      state.lastLevel = levelKey;
+      const banner = $('urgencyBanner');
+      banner.className = 'banner ' + (levelKey==='critical'?'red':levelKey==='moderate'?'yellow':'green');
+      banner.textContent = 'SYMPTOM ANALYSIS: ' + urgency + ' • Score ' + score + ' • ' + topDisease + ' (' + confidence + '%)';
+      const R = t.triage_recs[levelKey] || [];
+      const R2 = getSymptomSpecificRecs(desc, urgency, age);
+      const combined = (R2 && R2.length) ? R2 : R;
+      $('recList').innerHTML = combined.map(x => '<li>'+x+'</li>').join('');
+      const preds = predictDiseases(desc);
+      $('predList').innerHTML = preds.map(p => {
+        const recs = (p.recs && p.recs.length) ? '<br><span class="muted">Recommendations:</span><ul class="list" style="margin-top:6px;">'+p.recs.map(r => '<li>'+r+'</li>').join('')+'</ul>' : '';
+        return '<li><strong>'+p.title+'</strong><br><span class="muted">'+p.desc+'</span>'+recs+'</li>';
+      }).join('');
+      show('results');
+      const levelText = $('urgencyBanner').textContent;
+      const recsText = Array.from(document.querySelectorAll('#recList li')).map(li => li.textContent).slice(0,6).map(r => '- ' + r).join('\n');
+      const rpt = 'Urgency: ' + levelText + '\n' + 'Symptoms: ' + (desc || '-') + '\n' + 'Recommendations:\n' + recsText;
+      if ($('reportText')) $('reportText').value = rpt;
+      try {
+        const savedContacts = JSON.parse(localStorage.getItem('emergencyContacts') || '[]');
+        if ($('savedContactsCount')) $('savedContactsCount').textContent = 'Saved Contacts: ' + savedContacts.length;
+      } catch {}
+      pushHistory({ ts: Date.now(), name, age, gender, symptoms: desc, level: levelKey, recommendations: combined });
+    }
+    function startVoiceInput() {
+      const si = $('symptomsInput');
+      const statusDiv = $('voiceStatus') || createStatusDiv();
+      if (!navigator.onLine) {
+        statusDiv.innerHTML = '📱 Offline: Type symptoms below';
+        statusDiv.style.color = '#dc3545';
+        si.focus();
+        return;
+      }
+      const lang = recogLangMap[state.currentLang] || 'en-IN';
+      try {
+        const SR = (window.SpeechRecognition || window.webkitSpeechRecognition);
+        if (!SR) {
+          statusDiv.innerHTML = '📝 Voice unavailable - type symptoms';
+          statusDiv.style.color = '#dc3545';
+          si.focus();
+          return;
+        }
+        const recognition = new SR();
+        recognition.lang = lang;
+        recognition.continuous = false;
+        recognition.interimResults = true;
+        recognition.onresult = (event) => {
+          let transcript = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const r = event.results[i];
+            transcript += (r[0] && r[0].transcript) ? r[0].transcript : '';
+          }
+          if (transcript) {
+            si.value += (si.value ? ' ' : '') + transcript + ' ';
+            si.focus();
+            statusDiv.innerHTML = '✅ Voice OK: ' + transcript.slice(0,20) + '...';
+            statusDiv.style.color = '#28a745';
+          }
+        };
+        recognition.onerror = (event) => {
+          statusDiv.innerHTML = '❌ Voice error: ' + (event.error || '');
+          statusDiv.style.color = '#ffc107';
+        };
+        recognition.onend = () => {
+          statusDiv.innerHTML = '🟢 Ready for next symptom';
+          statusDiv.style.color = '#28a745';
+        };
+        recognition.start();
+        statusDiv.innerHTML = '🎤 Speaking... (5 sec)';
+        statusDiv.style.color = '#0ea5e9';
+      } catch (e) {
+        statusDiv.innerHTML = '📝 Voice unavailable - type symptoms';
+        statusDiv.style.color = '#dc3545';
+        si.focus();
+      }
+    }
+    function createStatusDiv() {
+      const si = $('symptomsInput');
+      const div = document.createElement('div');
+      div.id = 'voiceStatus';
+      div.style.cssText = 'margin:10px 0; padding:12px; border-radius:8px; font-weight:bold; text-align:center;';
+      si.parentNode.insertBefore(div, si);
+      return div;
+    }
+    function ensureVoskLoaded() {
+      return new Promise((resolve) => {
+        if (window.Vosk) { resolve(true); return; }
+        const existing = document.querySelector('script[data-src="vosk-browser"]');
+        if (existing) { existing.addEventListener('load', ()=>resolve(true)); return; }
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/vosk-browser@0.0.5/dist/vosk.js';
+        s.setAttribute('data-src','vosk-browser');
+        s.onload = () => resolve(true);
+        s.onerror = () => resolve(false);
+        document.body.appendChild(s);
+      });
+    }
+    async function initVosk(targetInput) {
+      try {
+        const L = state.currentLang || 'en';
+        const modelUrl = voskModels[L] || voskModels.en;
+        const cached = await isModelCached(L);
+        if (!cached) {
+          alert('Offline voice not ready. Open once online to cache the '+L.toUpperCase()+' model.');
+          return;
+        }
+        const model = await Vosk.createModel(modelUrl);
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        try { await audioContext.resume(); } catch {}
+        const recognizer = (model.KaldiRecognizer.length > 0) ? new model.KaldiRecognizer(audioContext.sampleRate) : new model.KaldiRecognizer();
+        let finalText = '';
+        recognizer.on("result", (msg) => { finalText += (finalText ? ' ' : '') + (msg.result.text || '').trim(); });
+        const mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: false,
+          audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 }
+        });
+        const recognizerNode = audioContext.createScriptProcessor(4096, 1, 1);
+        recognizerNode.onaudioprocess = (event) => {
+          try { recognizer.acceptWaveform(event.inputBuffer); } catch {}
+        };
+        const source = audioContext.createMediaStreamSource(mediaStream);
+        source.connect(recognizerNode);
+        const DURATION_MS = 9000;
+        setTimeout(() => {
+          try { source.disconnect(); recognizerNode.disconnect(); audioContext.close(); } catch {}
+          if (finalText) targetInput.value += (targetInput.value ? ' ' : '') + finalText.trim();
+          else alert('No audio captured. Please try again and speak clearly.');
+        }, DURATION_MS);
+      } catch (e) {
+        alert('Offline voice input failed. Ensure mic permission is granted and models are cached.');
+      }
+    }
+    function speakResults() {
+      if (!('speechSynthesis' in window)) { alert('Voice output not supported on this browser'); return; }
+      const recs = Array.from(document.querySelectorAll('#recList li')).map(li => li.textContent.trim());
+      const disallow = /(ambulance|hospital|phc|chc|call|dial|108|100|1091|1098|test|x-?ray|tsh|cbc|platelet|rdt|dots|csf|widal|mantoux|hba1c|fasting sugar|ultrasound|sputum|lumbar|specialist)/i;
+      const filteredNative = recs.filter(r => !disallow.test(r));
+      const fallbackNative = filteredNative.length ? filteredNative : ['Please rest and stay hydrated','Monitor your temperature regularly','Take paracetamol if you have fever','Consult a doctor if symptoms worsen'];
+      const textNative = normalizeTTS(fallbackNative.join('. ').replace(/[^\p{L}\p{N}\s,\.]/gu,'').replace(/\s+/g,' '), state.currentLang);
+      const lvl = state.lastLevel || 'mild';
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(textNative);
+      const rateMap = { en:0.85, hi:0.95, ta:0.9, te:0.9, kn:0.9, bn:0.95 };
+      const r = rateMap[state.currentLang] || 0.9;
+      utter.rate = r; utter.pitch = 1.0; utter.volume = 1.0;
+      function setVoiceAndSpeak() {
+        const voices = speechSynthesis.getVoices();
+        const targetLang = langCodes[state.currentLang] || 'en-IN';
+        const shortLang = (state.currentLang || 'en').toLowerCase();
+        const preferredNames = {
+          hi: ['Google', 'हिन्दी', 'Hindi', 'Heera', 'Neerja', 'Prateek'],
+          ta: ['Google', 'Tamil', 'தமிழ்', 'Valluvar', 'Bharathi', 'Priya'],
+          te: ['Google', 'Telugu', 'తెలుగు', 'Sriram', 'Mohana'],
+          kn: ['Google', 'Kannada', 'ಕನ್ನಡ', 'Nanda', 'Deepa'],
+          bn: ['Google', 'Bangla', 'Bengali', 'বাংলা', 'Prabhat', 'Sharmila'],
+          en: ['Google', 'English']
+        };
+        const savedName = localStorage.getItem('ttsVoiceName');
+        const savedLang = localStorage.getItem('ttsVoiceLang');
+        let voice = null;
+        if (savedName) {
+          voice = voices.find(v => v.name === savedName && (!savedLang || v.lang === savedLang));
+        }
+        if (!voice) voice = voices.find(v => v.lang === targetLang);
+        if (!voice) voice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(shortLang + '-'));
+        if (!voice) voice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(shortLang));
+        if (!voice) {
+          const prefs = preferredNames[shortLang] || [];
+          voice = voices.find(v => prefs.some(p => (v.name||'').toLowerCase().includes(p.toLowerCase())));
+        }
+        if (!voice) voice = voices.find(v => v.lang && v.lang.toLowerCase().endsWith('-in'));
+        if (!voice) voice = voices[0];
+        const hasNative = !!voice;
+        utter.lang = targetLang;
+        if (hasNative) { utter.voice = voice; }
+        try { speechSynthesis.speak(utter); } catch (e) { console.error('Speech error:', e); alert('Voice output failed. Please try again.'); }
+      }
+      if (speechSynthesis.getVoices().length === 0) {
+        speechSynthesis.addEventListener('voiceschanged', setVoiceAndSpeak, { once: true });
+      } else {
+        setVoiceAndSpeak();
+      }
+    }
+    function speak() {
+      if (!('speechSynthesis' in window)) {
+        alert('Voice not supported');
+        return;
+      }
+      const T = tdict;
+      const L = state.currentLang;
+      const t = T[L] || {};
+      const u = state.lastLevel || 'mild';
+      const voiceMsg = t.triage_levels && t.triage_levels[u] ? t.triage_levels[u] : '';
+      const recs = t.triage_recs && t.triage_recs[u] ? t.triage_recs[u] : [];
+      const fullText = (voiceMsg ? voiceMsg + '. ' : '') + (recs.length ? recs.join('. ') : '');
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(fullText);
+      const langCodes = { en:'en-IN', hi:'hi-IN', ta:'ta-IN', te:'te-IN', kn:'kn-IN', bn:'bn-IN' };
+      utterance.lang = langCodes[L] || 'en-IN';
+      utterance.rate = 0.85;
+      utterance.pitch = 1.0;
+      utterance.volume = 1.0;
+      let triedFallback = false;
+      utterance.onstart = () => {
+        const sb = document.getElementById('sb');
+        const stb = document.getElementById('stb');
+        if (sb) sb.classList.add('speaking');
+        if (stb) stb.classList.add('visible');
+      };
+      utterance.onend = () => {
+        const sb = document.getElementById('sb');
+        const stb = document.getElementById('stb');
+        if (sb) sb.classList.remove('speaking');
+        if (stb) stb.classList.remove('visible');
+      };
+      utterance.onerror = () => {
+        if (!triedFallback) {
+          triedFallback = true;
+          const generic = { en:'en', hi:'hi', ta:'ta', te:'te', kn:'kn', bn:'bn' }[L] || 'en';
+          const u2 = new SpeechSynthesisUtterance(fullText);
+          u2.lang = generic;
+          u2.rate = 0.85; u2.pitch = 1.0; u2.volume = 1.0;
+          u2.onend = () => {
+            const sb = document.getElementById('sb');
+            const stb = document.getElementById('stb');
+            if (sb) sb.classList.remove('speaking');
+            if (stb) stb.classList.remove('visible');
+          };
+          u2.onerror = () => {
+            const sb = document.getElementById('sb');
+            const stb = document.getElementById('stb');
+            if (sb) sb.classList.remove('speaking');
+            if (stb) stb.classList.remove('visible');
+          };
+          window.speechSynthesis.speak(u2);
+          return;
+        }
+        const sb = document.getElementById('sb');
+        const stb = document.getElementById('stb');
+        if (sb) sb.classList.remove('speaking');
+        if (stb) stb.classList.remove('visible');
+      };
+      window.speechSynthesis.speak(utterance);
+      setTimeout(() => {
+        if (!window.speechSynthesis.speaking && !triedFallback) {
+          triedFallback = true;
+          const generic = { en:'en', hi:'hi', ta:'ta', te:'te', kn:'kn', bn:'bn' }[L] || 'en';
+          const u2 = new SpeechSynthesisUtterance(fullText);
+          u2.lang = generic;
+          u2.rate = 0.9; u2.pitch = 1.0; u2.volume = 1.0;
+          window.speechSynthesis.speak(u2);
+        }
+      }, 800);
+    }
+    const diseaseRules = {
+      dengue: {
+        symptoms: ['fever','joint_pain','rash','headache','eye_pain'],
+        action: 'Blood test NS1 IgM + 108 ambulance',
+        specialist: 'Infectious Disease',
+        tests: 'CBC, Platelet count',
+        recommendations: ['ORS hydration', 'Paracetamol only (avoid NSAIDs)', 'Bed rest', 'Monitor platelets daily if severe']
+      },
+      malaria: {
+        symptoms: ['fever','chills','sweating','headache','vomiting'],
+        action: 'RDT test + chloroquine',
+        specialist: 'Medicine',
+        tests: 'Malaria smear',
+        recommendations: ['Hydration with ORS', 'Antipyretic for fever', 'Seek PHC within 24h', 'Prevent mosquito bites']
+      },
+      typhoid: {
+        symptoms: ['fever','abdominal_pain','headache','fatigue'],
+        action: 'Widal test + PHC antibiotics',
+        specialist: 'Medicine',
+        tests: 'Blood culture',
+        recommendations: ['Boiled water only', 'Light easily-digestible diet', 'Complete antibiotics course', 'Follow-up if fever persists >3 days']
+      },
+      tb: {
+        symptoms: ['cough','weight_loss','night_sweats','fatigue'],
+        action: 'Sputum AFB + DOTS centre',
+        specialist: 'Chest Physician',
+        tests: 'Chest X-ray, Mantoux',
+        recommendations: ['Mask usage to reduce spread', 'Nutritional support', 'Adhere to DOTS regimen', 'Screen family contacts']
+      },
+      thyroid: {
+        symptoms: ['fatigue','weight_gain','neck_swelling'],
+        action: 'TSH test + endocrinologist',
+        specialist: 'Endocrinologist',
+        tests: 'T3, T4, Ultrasound neck',
+        recommendations: ['Schedule lab tests', 'Avoid self-medication', 'Track weight weekly', 'Seek specialist review']
+      },
+      diabetes: {
+        symptoms: ['fatigue','frequent_urination','thirst'],
+        action: 'RBS + diabetologist',
+        specialist: 'Diabetologist',
+        tests: 'HbA1c, Fasting sugar',
+        recommendations: ['Reduce sugar intake', 'Walk 30 min daily', 'Hydrate adequately', 'Follow dietary plan']
+      },
+      meningitis: {
+        symptoms: ['severe_headache','neck_stiffness','fever','vomiting'],
+        action: 'Lumbar puncture IMMEDIATE 108',
+        specialist: 'Neurology',
+        tests: 'CSF analysis',
+        recommendations: ['Immediate hospital transfer', 'Avoid delays', 'Keep patient comfortable', 'Do not give sedatives at home']
+      }
+    };
+    function predictDiseases(desc) {
+      const K = triageKeywords();
+      const s = desc.toLowerCase();
+      const present = new Set();
+      Object.keys(K).forEach(key => { if (hasAny(s, K[key])) present.add(key); });
+      const res = [];
+      Object.keys(diseaseRules).forEach(d => {
+        const rule = diseaseRules[d];
+        const matched = rule.symptoms.filter(sym => present.has(sym));
+        const score = Math.round((matched.length / rule.symptoms.length) * 100);
+        if (matched.length > 0) {
+          const title = (matched.length === rule.symptoms.length) ? `Possible: ${d[0].toUpperCase()+d.slice(1)} (${score}% match)` : `Consider: ${d[0].toUpperCase()+d.slice(1)} (${score}% match)`;
+          const descText = `Action: ${rule.action}. Specialist: ${rule.specialist}. Tests: ${rule.tests}. Matched: ${matched.join(', ')}; Missing: ${rule.symptoms.filter(sy => !matched.includes(sy)).join(', ') || 'None'}.`;
+          res.push({ title, desc: descText, recs: rule.recommendations || [] });
+        }
+      });
+      if (!res.length) {
+        res.push({ title: 'Common symptoms', desc: 'Rest, hydrate, warm fluids, paracetamol if needed.', recs: ['8–10 glasses water', 'Adequate sleep', 'Nutritious food'] });
+      }
+      return res;
+    }
+    async function downloadPDF() {
+      const name = $('nameInput').value.trim() || 'Unknown';
+      const age = $('ageInput').value || '';
+      const gender = state.gender;
+      const dateStr = new Date().toLocaleString();
+      const levelText = $('urgencyBanner').textContent;
+      const recs = Array.from(document.querySelectorAll('#recList li')).map(li => li.textContent);
+      const desc = $('symptomsInput').value.trim();
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('PDF library not loaded yet. Try again in a moment.');
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFillColor(16,185,129);
+      doc.rect(10,10,18,18,'F');
+      doc.setTextColor(0,0,0);
+      doc.setFont(undefined,'bold');
+      doc.text('ArogyaAssist', 32, 22);
+      doc.setFont(undefined,'normal');
+      doc.text('Report ID: ' + Math.random().toString(36).slice(2).toUpperCase(), 10, 40);
+      doc.text('Timestamp: ' + dateStr, 10, 48);
+      doc.text('Patient: ' + name + '   Age: ' + age + '   Gender: ' + gender, 10, 62);
+      doc.setFillColor(levelText.includes('EMERGENCY') ? 239 : levelText.includes('Visit doctor') ? 249 : levelText.includes('Monitor') ? 245 : 220,
+                       levelText.includes('EMERGENCY') ? 68 : levelText.includes('Visit doctor') ? 115 : levelText.includes('Monitor') ? 158 : 252,
+                       levelText.includes('EMERGENCY') ? 68 : levelText.includes('Visit doctor') ? 22 : levelText.includes('Monitor') ? 11 : 231);
+      doc.rect(10,70,190,12,'F');
+      doc.setTextColor(0,0,0);
+      doc.text('Urgency: ' + levelText, 12, 78);
+      doc.text('Symptoms:', 10, 96);
+      doc.text(doc.splitTextToSize(desc || '-', 190), 10, 104);
+      doc.text('Recommendations:', 10, 128);
+      const lines = recs.map((r,i)=> (i+1)+'. '+r);
+      doc.text(doc.splitTextToSize(lines.join('\n'), 190), 10, 136);
+      doc.setFontSize(10);
+      doc.text('Disclaimer: Guidance only, not a medical diagnosis.', 10, 280);
+      const fname = 'ArogyaAssist_' + name.replace(/\s+/g,'_') + '_' + new Date().toISOString().slice(0,10) + '.pdf';
+      doc.save(fname);
+    }
+    function firstAidData() {
+      return tdict[state.currentLang].firstaid_steps;
+    }
+    function yogaData() {
+      return [
+        {emoji:'🗻', name:'Tadasana', sanskrit:'ताड़ासन', benefit:'Posture & balance', duration:'30s x3', image:'https://images.unsplash.com/photo-1571042223828-0c8b8e9f8d1e?w=300'},
+        {emoji:'🌳', name:'Vrikshasana', sanskrit:'वृक्षासन', benefit:'Leg strength', duration:'20s/leg', image:'https://images.unsplash.com/photo-1571877226797-d1eccd8a5bb1?w=300'},
+        {emoji:'🐕‍🦺', name:'Downward Dog', sanskrit:'अधोमुख श्वानासन', benefit:'Full body stretch', duration:'5 breaths', image:'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=300'},
+        {emoji:'△', name:'Trikonasana', sanskrit:'त्रिकोणासन', benefit:'Digestion aid', duration:'20s/side', image:'https://images.unsplash.com/photo-1600439515640-4519a1ff1d2e?w=300'},
+        {emoji:'⚔️', name:'Warrior 1', sanskrit:'वीरभद्रासन 1', benefit:'Stamina boost', duration:'15s/side', image:'https://images.unsplash.com/photo-1571019613566-699ed78b2741?w=300'},
+        {emoji:'⚔️', name:'Warrior 2', sanskrit:'वीरभद्रासन 2', benefit:'Hip opening', duration:'20s/side', image:'https://images.unsplash.com/photo-1541781774459-bb2af8ba5801?w=300'},
+        {emoji:'🪵', name:'Plank', sanskrit:'फलकासन', benefit:'Core strength', duration:'20-30s', image:'https://images.unsplash.com/photo-1603180549514-90ee9a367e1c?w=300'},
+        {emoji:'🐱🐮', name:'Cat-Cow', sanskrit:'बितिलासन', benefit:'Spine flexibility', duration:'10 rounds', image:'https://images.unsplash.com/photo-1515378791036-0648a57fb77b?w=300'},
+        {emoji:'🐍', name:'Cobra', sanskrit:'भुजंगासन', benefit:'Back strength', duration:'5 breaths', image:'https://images.unsplash.com/photo-1571019613522-19f9c4a6711c?w=300'},
+        {emoji:'🪑', name:'Chair', sanskrit:'उत्कटासन', benefit:'Leg power', duration:'20s x3', image:'https://images.unsplash.com/photo-1596081425909-4e5c8a1f399d?w=300'}
+      ];
+    }
+    function renderYoga() {
+      const items = yogaData();
+      $('yogaGrid').innerHTML = items.map((a,i) => (
+        '<div class="card" style="border-radius:12px; overflow:hidden; box-shadow:0 6px 18px rgba(0,0,0,0.08);">'
+        + '<img src="'+a.image+'" alt="'+a.name+'" style="width:100%; height:160px; object-fit:cover;" onerror="this.src=makeYogaPlaceholder(\''+a.emoji+'\'); this.onerror=null;">'
+        + '<div style="padding:14px; text-align:center;">'
+        + '<div class="emoji" style="font-size:28px">'+a.emoji+'</div>'
+        + '<div style="font-weight:700; margin-bottom:4px; color:#2E7D32;">'+a.name+'</div>'
+        + '<div class="muted" style="margin-bottom:6px;">'+a.sanskrit+'</div>'
+        + '<div style="margin-bottom:6px;">'+a.benefit+' - Hold '+(a.duration||'5 breaths')+'</div>'
+        + '<button class="btn" style="width:100%;" onclick="showAsanaDetail('+i+')">📖 How to do it</button>'
+        + '</div>'
+        + '</div>'
+      )).join('');
+    }
+    function makeYogaPlaceholder(emoji) {
+      const svg = '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"320\" height=\"200\"><rect width=\"100%\" height=\"100%\" fill=\"#4CAF50\"/><text x=\"50%\" y=\"55%\" dominant-baseline=\"middle\" text-anchor=\"middle\" font-size=\"64\" fill=\"#ffffff\">'+emoji+'</text></svg>';
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+    function showAsanaDetail(index) {
+      const a = yogaData()[index];
+      const steps = a.steps || '1. Stand straight\n2. Inhale, raise arms\n3. Hold steady breaths\n4. Exhale and relax';
+      alert(a.name + '\\n\\n' + steps);
+    }
+    function tipsData() {
+      return tdict[state.currentLang].tips_steps;
+    }
+    function renderFirstAid(proc) {
+      const steps = firstAidData()[proc] || [];
+      $('firstaidSteps').innerHTML = steps.map(s => '<li>'+s+'</li>').join('');
+    }
+    function renderTips(topic) {
+      const steps = tipsData()[topic] || [];
+      $('tipsList').innerHTML = steps.map(s => '<li>'+s+'</li>').join('');
+    }
+    document.getElementById('firstaidGrid').addEventListener('click', e => {
+      const card = e.target.closest('.card');
+      if (!card) return;
+      renderFirstAid(card.dataset.proc);
+    });
+    document.getElementById('tipsGrid').addEventListener('click', e => {
+      const card = e.target.closest('.card');
+      if (!card) return;
+      renderTips(card.dataset.tip);
+    });
+    function haversine(a, b) {
+      const toRad = d => d * Math.PI / 180;
+      const R = 6371;
+      const dLat = toRad(b.latitude - a.latitude);
+      const dLon = toRad(b.longitude - a.longitude);
+      const lat1 = toRad(a.latitude);
+      const lat2 = toRad(b.latitude);
+      const h = Math.sin(dLat/2)**2 + Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLon/2)**2;
+      return 2*R*Math.asin(Math.sqrt(h));
+    }
+    function sampleHospitals() {
+      return [
+        {name:'District Hospital', lat:12.9716, lon:77.5946},
+        {name:'Community Health Center', lat:13.0827, lon:80.2707},
+        {name:'Primary Health Center', lat:17.3850, lon:78.4867},
+        {name:'General Hospital', lat:22.5726, lon:88.3639},
+        {name:'Rural Health Unit', lat:19.0760, lon:72.8777},
+        {name:'Mission Hospital', lat:11.0168, lon:76.9558},
+        {name:'Govt Hospital', lat:26.9124, lon:75.7873}
+      ];
+    }
+    function findHospitals(forcePrompt) {
+      const list = $('hospitalList');
+      list.innerHTML = '';
+      if (!navigator.geolocation) { list.innerHTML = '<li>Geolocation not supported.</li>'; return; }
+      $('locationMsg').textContent = 'Location requires HTTPS. If blocked, enable location in browser settings.';
+      navigator.geolocation.getCurrentPosition(pos => {
+        const you = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+        const hospitals = sampleHospitals().map(h => ({...h, dist: haversine(you, {latitude:h.lat, longitude:h.lon})})).filter(h => h.dist < 20);
+        const top = hospitals.sort((a,b)=>a.dist-b.dist).slice(0,5);
+        list.innerHTML = top.map(h => {
+          const url = 'https://maps.google.com/maps?daddr='+h.lat+','+h.lon;
+          return '<li><strong>'+h.name+'</strong><br><span class="muted">'+h.dist.toFixed(1)+' km</span><br><a class="link" href="'+url+'" target="_blank">Get Directions</a></li>';
+        }).join('');
+        cacheHospitals(top);
+      }, err => {
+        list.innerHTML = '<li>Unable to access location.</li>';
+        if ($('enableLocationBtn')) $('enableLocationBtn').classList.remove('hidden');
+        renderCachedHospitals();
+      }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+    }
+    function pinToLatLon(pin) {
+      const map = {
+        '110001': { latitude: 28.641, longitude: 77.216 },
+        '400001': { latitude: 18.942, longitude: 72.835 },
+        '560001': { latitude: 12.975, longitude: 77.606 },
+        '600001': { latitude: 13.0827, longitude: 80.2707 },
+        '700001': { latitude: 22.5726, longitude: 88.3639 },
+        '500001': { latitude: 17.385, longitude: 78.4867 },
+        '380001': { latitude: 23.0225, longitude: 72.5714 },
+        '411001': { latitude: 18.5204, longitude: 73.8567 }
+      };
+      return map[pin] || null;
+    }
+    const karnatakaHealthcare = {
+      '587101': 'Bagalkote District Hospital - Bagalkote Taluk',
+      '587301': 'Jamkhandi Taluk Hospital - Jamkhandi',
+      '587313': 'Mudhol Taluk Hospital - Mudhol',
+      '587201': 'Badami CHC - Badami Taluk',
+      '587116': 'Bilagi PHC - Bilagi Taluk',
+      '587118': 'Hungund Taluk Hospital - Hungund',
+      '587125': 'Ilkal Taluk Hospital - Ilkal',
+      '583101': 'Ballari District Hospital - Ballari City',
+      '583116': 'Kurugodu CHC - Kurugodu Taluk',
+      '583132': 'Kampli Taluk Hospital - Kampli',
+      '583119': 'Sandur CHC - Sandur Taluk',
+      '583121': 'Siruguppa Taluk Hospital - Siruguppa',
+      '590001': 'Belagavi District Hospital - Belagavi City',
+      '591304': 'Athani CHC - Athani Taluk',
+      '591102': 'Bailhongal Taluk Hospital - Bailhongal',
+      '591201': 'Chikkodi Taluk Hospital - Chikkodi',
+      '591307': 'Gokak Taluk Hospital - Gokak',
+      '591309': 'Hukkeri Taluk Hospital - Hukkeri',
+      '591302': 'Khanapur Taluk Hospital - Khanapur',
+      '591123': 'Ramdurg Taluk Hospital - Ramdurg',
+      '591317': 'Raibag Taluk Hospital - Raibag',
+      '591126': 'Saundatti Taluk Hospital - Saundatti',
+      '560001': 'Victoria Hospital - Bengaluru North',
+      '560060': 'Kengeri PHC - Bengaluru South',
+      '560036': 'KR Puram CHC - Bengaluru East',
+      '562106': 'Anekal Taluk Hospital - Anekal',
+      '560064': 'Yelahanka Taluk Hospital - Yelahanka',
+      '562123': 'Nelamangala CHC - Nelamangala Taluk',
+      '561203': 'Doddaballapura Taluk Hospital - Doddaballapura',
+      '562110': 'Devanahalli Taluk Hospital - Devanahalli',
+      '562114': 'Hoskote Taluk Hospital - Hoskote',
+      '585326': 'Aurad Taluk Hospital - Aurad',
+      '585327': 'Basavakalyan Taluk Hospital - Basavakalyan',
+      '585328': 'Bhalki Taluk Hospital - Bhalki',
+      '585401': 'Bidar District Hospital - Bidar City',
+      '585330': 'Humnabad Taluk Hospital - Humnabad',
+      '571313': 'Chamarajanagar Taluk Hospital - Chamarajanagar',
+      '571111': 'Gundlupete CHC - Gundlupete Taluk',
+      '571440': 'Kollegala Taluk Hospital - Kollegala',
+      '571441': 'Yelanduru Taluk Hospital - Yelanduru',
+      '571439': 'Hanur CHC - Hanur Taluk',
+      '575001': 'Mangaluru Wenlock Hospital - Mangaluru',
+      '575020': 'Ullal Taluk Hospital - Ullal',
+      '574154': 'Bantwal Taluk Hospital - Bantwal',
+      '574227': 'Moodbidri Taluk Hospital - Moodbidri',
+      '574211': 'Mulki PHC - Mulki',
+      '574214': 'Belthangady Taluk Hospital - Belthangady',
+      '574201': 'Puttur Taluk Hospital - Puttur',
+      '574239': 'Sullia Taluk Hospital - Sullia',
+      '574221': 'Kadaba CHC - Kadaba Taluk',
+      '577001': 'Davanagere District Hospital - Davanagere',
+      '577004': 'Davanagere District Hospital - Davanagere',
+      '577002': 'Davanagere District Hospital - Davanagere',
+      '577601': 'Harihara Taluk Hospital - Harihara',
+      '577213': 'Channagiri Taluk Hospital - Channagiri',
+      '577217': 'Honnali Taluk Hospital - Honnali',
+      '577528': 'Jagalur CHC - Jagalur Taluk',
+      '580001': 'Dharwad District Hospital - Dharwad',
+      '580020': 'Hubballi KIMS Hospital - Hubballi',
+      '581204': 'Kalghatgi CHC - Kalghatgi Taluk',
+      '581113': 'Kundgol Taluk Hospital - Kundgol',
+      '582208': 'Navalgund Taluk Hospital - Navalgund',
+      '582101': 'Gadag District Hospital - Gadag',
+      '582118': 'Mundargi Taluk Hospital - Mundargi',
+      '582206': 'Nargund CHC - Nargund Taluk',
+      '582209': 'Ron Taluk Hospital - Ron',
+      '582120': 'Shirahatti Taluk Hospital - Shirahatti',
+      '582114': 'Gajendragad CHC - Gajendragad',
+      '582116': 'Lakshmeshwar PHC - Lakshmeshwar',
+      '573201': 'Hassan District Hospital - Hassan',
+      '573103': 'Arasikere Taluk Hospital - Arasikere',
+      '573116': 'Channarayapatna Taluk Hospital - Channarayapatna',
+      '573211': 'Holenarsipura Taluk Hospital - Holenarsipura',
+      '573134': 'Sakleshpura Taluk Hospital - Sakleshpura',
+      '573213': 'Alur Taluk Hospital - Alur',
+      '573102': 'Belur Taluk Hospital - Belur',
+      '573115': 'Arkalgud Taluk Hospital - Arkalgud',
+      '581110': 'Haveri District Hospital - Haveri',
+      '581106': 'Byadgi Taluk Hospital - Byadgi',
+      '581104': 'Hangal Taluk Hospital - Hangal',
+      '581111': 'Hirekerur Taluk Hospital - Hirekerur',
+      '581115': 'Ranibennur Taluk Hospital - Ranibennur',
+      '581118': 'Savanur Taluk Hospital - Savanur',
+      '581205': 'Shiggaon Taluk Hospital - Shiggaon',
+      '585101': 'Kalaburagi District Hospital - Kalaburagi',
+      '585301': 'Afzalpur Taluk Hospital - Afzalpur',
+      '585302': 'Aland Taluk Hospital - Aland',
+      '585307': 'Chincholi Taluk Hospital - Chincholi',
+      '585211': 'Chittapur Taluk Hospital - Chittapur',
+      '585310': 'Jevargi Taluk Hospital - Jevargi',
+      '585222': 'Sedam Taluk Hospital - Sedam',
+      '585228': 'Shahabad PHC - Shahabad',
+      '571201': 'Madikeri District Hospital - Madikeri',
+      '571236': 'Somwarpet Taluk Hospital - Somwarpet',
+      '571218': 'Virajpet Taluk Hospital - Virajpet',
+      '571234': 'Kushalnagar CHC - Kushalnagar',
+      '571216': 'Ponnampet Taluk Hospital - Ponnampet',
+      '563101': 'Kolar District Hospital - Kolar',
+      '563114': 'Bangarapet Taluk Hospital - Bangarapet',
+      '563130': 'Malur Taluk Hospital - Malur',
+      '563131': 'Mulbagal Taluk Hospital - Mulbagal',
+      '563135': 'Srinivasapura Taluk Hospital - Srinivasapura',
+      '563122': 'Kolar Gold Fields CHC - KGF',
+      '583231': 'Koppal District Hospital - Koppal',
+      '583227': 'Gangavati Taluk Hospital - Gangavati',
+      '583277': 'Kushtagi Taluk Hospital - Kushtagi',
+      '583236': 'Yelburga CHC - Yelburga',
+      '583283': 'Kanakagiri PHC - Kanakagiri',
+      '571401': 'Mandya District Hospital - Mandya',
+      '571428': 'Maddur Taluk Hospital - Maddur',
+      '571430': 'Malavalli Taluk Hospital - Malavalli',
+      '571434': 'Pandavapura Taluk Hospital - Pandavapura',
+      '571438': 'Srirangapatna Taluk Hospital - Srirangapatna',
+      '571432': 'Nagamangala Taluk Hospital - Nagamangala',
+      '571426': 'Krishnarajapet Taluk Hospital - KR Pet',
+      '570001': 'Mysuru District Hospital - Mysuru',
+      '571105': 'Hunsur Taluk Hospital - Hunsur',
+      '571602': 'Krishnarajanagara Taluk Hospital - KR Nagar',
+      '571301': 'Nanjangud Taluk Hospital - Nanjangud',
+      '571114': 'H D Kote Taluk Hospital - H D Kote',
+      '571107': 'Periyapatna Taluk Hospital - Periyapatna',
+      '571124': 'T Narasipura Taluk Hospital - T Narasipura',
+      '571608': 'Saligrama PHC - Saligrama',
+      '584101': 'Raichur District Hospital - Raichur',
+      '584128': 'Sindhanur Taluk Hospital - Sindhanur',
+      '584123': 'Manvi Taluk Hospital - Manvi',
+      '584111': 'Devadurga Taluk Hospital - Devadurga',
+      '584122': 'Lingsugur Taluk Hospital - Lingsugur',
+      '584124': 'Maski PHC - Maski',
+      '562159': 'Ramanagara District Hospital - Ramanagara',
+      '562120': 'Magadi Taluk Hospital - Magadi',
+      '562117': 'Kanakapura Taluk Hospital - Kanakapura',
+      '562108': 'Channapatna Taluk Hospital - Channapatna',
+      '562112': 'Harohalli PHC - Harohalli',
+      '577201': 'Shivamogga District Hospital - Shivamogga',
+      '577301': 'Bhadravathi Taluk Hospital - Bhadravathi',
+      '577418': 'Hosanagara Taluk Hospital - Hosanagara',
+      '577401': 'Sagara Taluk Hospital - Sagara',
+      '577427': 'Shikaripura Taluk Hospital - Shikaripura',
+      '577429': 'Soraba Taluk Hospital - Soraba',
+      '577432': 'Thirthahalli Taluk Hospital - Thirthahalli',
+      '572101': 'Tumakuru District Hospital - Tumakuru',
+      '572214': 'Chikkanayakanahalli Taluk Hospital - CN Halli',
+      '572130': 'Kunigal Taluk Hospital - Kunigal',
+      '572132': 'Madhugiri Taluk Hospital - Madhugiri',
+      '572137': 'Sira Taluk Hospital - Sira',
+      '572201': 'Tiptur Taluk Hospital - Tiptur',
+      '572216': 'Gubbi Taluk Hospital - Gubbi',
+      '572129': 'Koratagere Taluk Hospital - Koratagere',
+      '561202': 'Pavagada Taluk Hospital - Pavagada',
+      '572227': 'Turuvekere Taluk Hospital - Turuvekere',
+      '576101': 'Udupi District Hospital - Udupi',
+      '576213': 'Brahmavara CHC - Brahmavara',
+      '576214': 'Byndoor Taluk Hospital - Byndoor',
+      '574104': 'Karkala Taluk Hospital - Karkala',
+      '574106': 'Kaup CHC - Kaup',
+      '576201': 'Kundapura Taluk Hospital - Kundapura',
+      '576112': 'Hebri PHC - Hebri',
+      '581301': 'Karwar District Hospital - Karwar',
+      '581314': 'Ankola Taluk Hospital - Ankola',
+      '581343': 'Kumta Taluk Hospital - Kumta',
+      '581334': 'Honnavar Taluk Hospital - Honnavar',
+      '581320': 'Bhatkal Taluk Hospital - Bhatkal',
+      '581401': 'Sirsi Taluk Hospital - Sirsi',
+      '581355': 'Siddapur Taluk Hospital - Siddapur',
+      '581359': 'Yellapur Taluk Hospital - Yellapur',
+      '581349': 'Mundgod Taluk Hospital - Mundgod',
+      '581186': 'Joida PHC - Joida',
+      '581329': 'Haliyal Taluk Hospital - Haliyal',
+      '586101': 'Vijayapura District Hospital - Vijayapura',
+      '586209': 'Indi Taluk Hospital - Indi',
+      '586212': 'Muddebihal Taluk Hospital - Muddebihal',
+      '586128': 'Sindgi Taluk Hospital - Sindgi',
+      '586113': 'Babaleshwar PHC - Babaleshwar',
+      '586130': 'Tikota PHC - Tikota',
+      '583201': 'Hospet Taluk Hospital - Hospet',
+      '583212': 'Hagaribommanahalli Taluk Hospital - HB Halli',
+      '583219': 'Hoovina Hadagali Taluk Hospital - Hoovina Hadagali',
+      '583135': 'Kudligi Taluk Hospital - Kudligi',
+      '583134': 'Kotturu Taluk Hospital - Kotturu',
+      '585201': 'Yadgir District Hospital - Yadgir',
+      '585223': 'Shahapur Taluk Hospital - Shahapur',
+      '585224': 'Shorapur Taluk Hospital - Shorapur',
+      '585214': 'Gurmitkal Taluk Hospital - Gurmitkal',
+      '585215': 'Hunasagi PHC - Hunasagi'
+    };
+    function hospitalLookupByPIN(pin) {
+      // Exact match from verified dataset
+      if (karnatakaHealthcare[pin]) {
+        return [{ name: karnatakaHealthcare[pin], dist: null }];
+      }
+      // // Fallback range patterns
+      const patterns = [
+        { range: '560xxx-562xxx', name: 'Bangalore Urban/Rural PHCs (Jayanagar, Basavanagudi, Victoria Hospital)', dist: '8–12' },
+        { range: '587xxx', name: 'Bagalkot District Hospital', dist: '10–12' },
+        { range: '590xxx-591xxx', name: 'Belagavi District Hospital', dist: '10–12' },
+        { range: '583xxx', name: 'Ballari District Hospital', dist: '10–15' },
+        { range: '585xxx', name: 'Bidar/Kalaburagi District Hospital', dist: '10–12' },
+        { range: '586xxx', name: 'Vijayapura District Hospital', dist: '8–12' },
+        { range: '571xxx', name: 'Chamarajanagar/Kodagu/Mysuru/Mandya Hospitals', dist: '8–15' },
+        { range: '562xxx', name: 'Chikkaballapur/Ramanagara PHCs', dist: '8–12' },
+        { range: '577xxx', name: 'Chikkamagaluru/Chitradurga/Davanagere/Shivamogga Hospitals', dist: '8–12' },
+        { range: '574xxx-575xxx', name: 'Dakshina Kannada Wenlock Hospital', dist: '8–12' },
+        { range: '580xxx-582xxx', name: 'Dharwad/Gadag District Hospitals', dist: '8–12' },
+        { range: '573xxx', name: 'Hassan District Hospital', dist: '8–12' },
+        { range: '581xxx', name: 'Haveri/Koppal/Uttara Kannada Hospitals', dist: '8–15' },
+        { range: '563xxx', name: 'Kolar PHCs', dist: '8–12' },
+        { range: '570xxx-571xxx', name: 'Mysuru District Hospital', dist: '8–12' },
+        { range: '584xxx', name: 'Raichur/Yadgir CHCs', dist: '8–12' },
+        { range: '577002', name: 'Davangere District Hospital', dist: '8' }
+      ];
+      function rangeToRegexes(r) {
+        const parts = r.split('-');
+        const toRegex = p => new RegExp('^' + p.replace('xxx','\\d{3}') + '$');
+        return parts.map(toRegex);
+      }
+      const matches = [];
+      patterns.forEach(p => {
+        const regs = rangeToRegexes(p.range);
+        if (regs.some(rx => rx.test(pin))) matches.push(p);
+      });
+      // Deduplicate by name
+      const seen = new Set();
+      return matches.filter(m => { if (seen.has(m.name)) return false; seen.add(m.name); return true; });
+    }
+    function findHospitalsByPIN() {
+      const pin = ($('pinInput').value||'').trim();
+      const list = $('hospitalList');
+      list.innerHTML = '';
+      if (!/^\d{6}$/.test(pin)) { list.innerHTML = '<li>Enter valid 6-digit PIN.</li>'; return; }
+      const matches = hospitalLookupByPIN(pin);
+      if (!matches.length) { list.innerHTML = '<li>No mapped hospital for this PIN.</li>'; return; }
+      list.innerHTML = matches.map(h => {
+        const facilityType = /PHC|CHC|Wenlock|Hospital/i.test(h.name) ? (h.name.includes('PHC') ? 'PHC' : h.name.includes('CHC') ? 'CHC' : 'District Hospital') : 'Hospital';
+        const query = encodeURIComponent(h.name);
+        const mapsUrl = 'https://www.google.com/maps/search/' + query;
+        const distTxt = (typeof h.dist === 'number') ? ` (${h.dist.toFixed(1)} km)` : (h.dist ? ` (${h.dist} km)` : '');
+        return '<li><strong>PIN '+pin+' → '+h.name+distTxt+'</strong><br><span class="muted">Facility: '+facilityType+' | Emergency: Call 108</span><br><a class="link" target="_blank" href="'+mapsUrl+'">Open in Maps</a></li>';
+      }).join('');
+      cacheHospitals(matches.map(m => ({ name: m.name, lat: null, lon: null, dist: m.dist })));
+    }
+    function openDB() {
+      if (window._arDB) return Promise.resolve(window._arDB);
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open('arogyaassist', 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('contacts')) db.createObjectStore('contacts', { keyPath: 'id', autoIncrement: true });
+          if (!db.objectStoreNames.contains('hospitals')) db.createObjectStore('hospitals', { keyPath: 'id', autoIncrement: true });
+        };
+        req.onsuccess = e => { window._arDB = e.target.result; resolve(window._arDB); };
+        req.onerror = e => reject(e);
+      });
+    }
+    async function addCustomContact() {
+      const name = prompt('Name');
+      if (!name) return;
+      const phone = prompt('Phone number');
+      if (!phone) return;
+      const clean = phone.replace(/\D+/g,'');
+      if (!/^\d{10,12}$/.test(clean)) { alert('Enter valid phone number'); return; }
+      const db = await openDB();
+      const tx = db.transaction('contacts','readwrite');
+      tx.objectStore('contacts').add({ name, phone: clean });
+      tx.oncomplete = () => { renderContacts(); alert((tdict[state.currentLang].contact_saved) || 'Contact saved'); };
+    }
+    async function renderContacts() {
+      const db = await openDB();
+      const tx = db.transaction('contacts','readonly');
+      const store = tx.objectStore('contacts');
+      const req = store.getAll();
+      req.onsuccess = () => {
+        const arr = req.result || [];
+        $('customContacts').innerHTML = arr.map(c => '<li><strong>'+c.name+'</strong><br><a class="link" href="tel:'+c.phone+'">Call</a></li>').join('');
+        try { localStorage.setItem('emergencyContacts', JSON.stringify(arr.map(c => c.phone))); } catch {}
+      };
+    }
+    async function cacheHospitals(items) {
+      const db = await openDB();
+      const tx = db.transaction('hospitals','readwrite');
+      const store = tx.objectStore('hospitals');
+      items.forEach(h => store.add({ name: h.name, lat: h.lat, lon: h.lon, dist: h.dist, ts: Date.now() }));
+      tx.oncomplete = () => {};
+    }
+    async function renderCachedHospitals() {
+      if ($('cachedTitle')) $('cachedTitle').textContent = (tdict[state.currentLang].cached_hospitals) || 'Cached Hospitals (offline)';
+      const db = await openDB();
+      const tx = db.transaction('hospitals','readonly');
+      const store = tx.objectStore('hospitals');
+      const req = store.getAll();
+      req.onsuccess = () => {
+        const arr = (req.result || []).slice(-5).reverse();
+        $('hospitalList').innerHTML = arr.map(h => {
+          const distTxt = (typeof h.dist === 'number') ? h.dist.toFixed(1)+' km' : (h.dist ? h.dist+' km' : '');
+          const url = (h.lat && h.lon) ? ('https://maps.google.com/maps?daddr='+h.lat+','+h.lon) : ('https://www.google.com/maps/search/'+encodeURIComponent(h.name));
+          return '<li><strong>'+h.name+'</strong><br><span class="muted">'+distTxt+'</span><br><a class="link" href="'+url+'" target="_blank">Open in Maps</a></li>';
+        }).join('');
+      };
+    }
+    function createIconDataURL(size) {
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#10b981';
+      const r = size*0.22;
+      ctx.beginPath();
+      ctx.moveTo(r,0);
+      ctx.arcTo(size,0,size,size,r);
+      ctx.arcTo(size,size,0,size,r);
+      ctx.arcTo(0,size,0,0,r);
+      ctx.arcTo(0,0,size,0,r);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      const w = size*0.18;
+      const x = size/2, y = size/2;
+      ctx.fillRect(x-w, y-3*w, 2*w, 6*w);
+      ctx.fillRect(x-3*w, y-w, 6*w, 2*w);
+      return c.toDataURL('image/png');
+    }
+    async function registerManifestAndSW() {
+      const manifest = {
+        name: 'ArogyaAssist',
+        short_name: 'ArogyaAssist',
+        start_url: './',
+        display: 'standalone',
+        theme_color: '#10b981',
+        background_color: '#f0fdf4',
+        icons: [
+          { src: createIconDataURL(192), sizes: '192x192', type: 'image/png' },
+          { src: createIconDataURL(512), sizes: '512x512', type: 'image/png' }
+        ]
+      };
+      const mblob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const murl = URL.createObjectURL(mblob);
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = murl;
+      document.head.appendChild(link);
+      const swCode = `
+        const CACHE_NAME = 'arogyaassist-v2';
+        const CORE_ASSETS = [ '/', './', location.pathname ];
+        self.addEventListener('install', e => {
+          e.waitUntil(
+            caches.open(CACHE_NAME).then(async c => {
+              try { await c.addAll(CORE_ASSETS); } catch {}
+            })
+          );
+          self.skipWaiting();
+        });
+        self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
+        self.addEventListener('fetch', e => {
+          const req = e.request;
+          if (req.mode === 'navigate') {
+            e.respondWith(
+              caches.match(location.pathname).then(r => r || caches.match('./') || caches.match('/')).then(r => r || fetch(req).catch(() => caches.match('./')))
+            );
+            return;
+          }
+          e.respondWith(
+            caches.match(req).then(cached => {
+              if (cached) return cached;
+              return fetch(req).then(res => {
+                const copy = res.clone();
+                caches.open(CACHE_NAME).then(c => c.put(req, copy));
+                return res;
+              }).catch(() => caches.match('./'));
+            })
+          );
+        });
+        self.addEventListener('message', e => {
+          if (e.data && e.data.type === 'CACHE_URLS') {
+            const urls = Array.isArray(e.data.payload) ? e.data.payload : [];
+            urls.forEach(url => {
+              fetch(new Request(url, { mode: 'no-cors' }))
+                .then(res => caches.open(CACHE_NAME).then(c => c.put(url, res)))
+                .catch(() => void 0);
+            });
+          }
+        });
+      `;
+      if ('serviceWorker' in navigator) {
+        try {
+          const reg = await navigator.serviceWorker.register('./sw.js');
+          const urlsToCache = [
+            location.href,
+            'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+            'https://cdn.jsdelivr.net/npm/vosk-browser@0.0.5/dist/vosk.js',
+            'https://ccoreilly.github.io/vosk-browser/models/vosk-model-small-en-us-0.15.tar.gz'
+          ];
+          const sendCacheMsg = (worker) => worker && worker.postMessage({ type: 'CACHE_URLS', payload: urlsToCache });
+          if (reg.active) sendCacheMsg(reg.active);
+          else navigator.serviceWorker.ready.then(r => sendCacheMsg(r.active));
+        } catch {}
+      }
+    }
+    function startApp() {
+      renderTexts();
+      applySettings();
+      initEvents();
+      setTimeout(() => {
+        if (localStorage.getItem('ar_lang')) show('home'); else show('lang-select');
+      }, 3000);
+    }
+    registerManifestAndSW();
+    startApp();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/vosk-browser@0.0.5/dist/vosk.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-fb0gTjB7mXWlN3GvQz0y3rZVv4H3Qp7hWQaI7Jr1ZXl1tE8A6V3z3y4pO8E8qKJt5n6Qf5ZkQfGQmA1rU1K9Xw==" crossorigin="anonymous"></script>
+</body>
+</html>
